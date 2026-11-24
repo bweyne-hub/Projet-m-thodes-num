@@ -9,6 +9,19 @@ rho_0 = 1.225 # densité de l'atmosphère au niveau de la mer, trouvee sur inter
 R_0 = 6371000 # rayon de la terre [m]
 g = 9.80665 # [m/s**2]
 L_B = 0.0065 # [K/m]
+sideral_day = 86164.0905 # durée d'un tour complet de la terre sur elle-meme, trouvé sur internet [s]
+omega = 2 * np.pi / sideral_day # vitesse angulaire de la terre [rad/s]
+GxM_earth = g * (R_0 ** 2) # G (const. grav. universelle) x masse de la terre, donnée par g = G*M/R**2, [m**3/s**2]
+
+# Coordonnées de Kourou : 5°14'9.60" N, -52°46'30.00" W
+KOUROU_LAT_DEG = 5 + 14 / 60 + 9.6 / 3600
+KOUROU_LON_DEG = -(52 + 46 / 60 + 30 / 3600)
+KOUROU_LAT_RAD = np.deg2rad(KOUROU_LAT_DEG)
+KOUROU_LON_RAD = np.deg2rad(KOUROU_LON_DEG)
+OMEGA_EFF = omega * np.cos(KOUROU_LAT_RAD)
+TARGET_ALTITUDE = 400000                # Altitude cible de l'orbite circulaire [m]
+R_TARGET = R_0 + TARGET_ALTITUDE       # Rayon orbital cible [m]
+V_ORB_TARGET = float(np.sqrt(GxM_earth / R_TARGET))
 
 class Atmosphere:
     """
@@ -40,11 +53,30 @@ class Etage:
         self.m_fuel = m_fuel        # masse de carburant embarquee [kg]
         self.poussée = P            # poussee fournie [N]
         self.C_a = C_a              # coefficient aerodynamique [m**2]
-        self.fuel_consumption = C   # consomation (debit) de carburant [kg/s]
+        self.fuel_consumption = C   # consommation (debit) de carburant [kg/s]
 
     def max_burn_time(self):
         """
         Temps de combustion de tout le carburant d'un etage
         """
-        return self.m_fuel / self.C
-    
+        return self.m_fuel / self.fuel_consumption
+
+
+class Coordinates:
+    """
+    Coordonnees d'un objet dans le referentiel (r, theta, phi) 
+    solidaire a la rotation de la terre
+    dont l'origine est au centre de la terre.
+    """
+    def __init__(self, r, theta, phi):
+        self.r = r                      # distance au centre de la terre [m]
+        self.latitude = theta           # latitude [rad]
+        self.longitude = phi            # longitude [rad]
+        self.altitude = self.r - R_0    # altitude par rapport au niveau de la mer [m]
+
+    def spheric2cartesian(self):
+        """
+        Passe des coordonnees spheriques (r, theta, phi) (GPS) aux coordonnees cartesiennes (x,y,z)
+        On reste dans un referentiel tournant avec la terre
+        """
+        return self.r * np.cos(self.latitude) * np.cos(self.longitude), (-1) * self.r * np.cos(self.latitude) * np.sin(self.longitude), self.r * np.sin(self.latitude)
