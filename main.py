@@ -1,0 +1,50 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Constantes physiques
+kappa = 0.0034836177811575927 #[m**2/(K*s**2)]
+h_0 = 0 # altitude de depart [m]
+T_0 = 288.15 # temperature a la surface de la terre [K/m]
+rho_0 = 1.225 # densité de l'atmosphère au niveau de la mer, trouvee sur internet [kg/m**3]
+R_0 = 6371000 # rayon de la terre [m]
+g = 9.80665 # [m/s**2]
+L_B = 0.0065 # [K/m]
+
+class Atmosphere:
+    """
+    On utilise la formule proposee pour la densite de l'atmosphere terrestre:
+
+    rho(h) = rho(0) * (T_0 / (T_0 - L_B * h))**(1 - g * kappa / L_B).
+    
+    Limite : rho(h) = 0 lorsque T_0 - L_B * h <= 0.
+    """
+    def __init__(self):
+        self.exp = 1.0 - (g * kappa) / L_B
+        self.h_limit = T_0 / L_B
+
+    def density(self, h):
+        """
+        Retourne la densite de l'atmosphere [kg/m**3] a l'altitude h [m] par rapport au niveau de la mer h_0 = 0 [m].
+        """
+        denom = T_0 - L_B * h
+        if denom <= 0.0:
+            return 0.0
+        return float(rho_0 * ((T_0 / denom) ** self.exp))
+    
+class Etage:
+    """
+    Parametres d'un etage/module de la fusee Soyouz.
+    """
+    def __init__(self, m_vide, m_fuel, P, C_a, C):
+        self.m_vide = m_vide        # masse a vide de l'etage [kg]
+        self.m_fuel = m_fuel        # masse de carburant embarquee [kg]
+        self.poussée = P            # poussee fournie [N]
+        self.C_a = C_a              # coefficient aerodynamique [m**2]
+        self.fuel_consumption = C   # consomation (debit) de carburant [kg/s]
+
+    def max_burn_time(self):
+        """
+        Temps de combustion de tout le carburant d'un etage
+        """
+        return self.m_fuel / self.C
+    
