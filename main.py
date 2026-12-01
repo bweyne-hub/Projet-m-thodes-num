@@ -298,7 +298,7 @@ if __name__ == "__main__":
     axs[0].plot(res["t"], res["h"] / 1000.0, label="Altitude")
     axs[0].axhline(400.0, color="r", linestyle="--", label="Cible 400 km")
     axs[0].set_ylabel("Altitude [km]")
-    axs[0].set_title("Phase 1 avec rk_4(derivatives, x, y, x_max, h)")
+    axs[0].set_title("Phase 1")
     axs[0].legend()
     axs[0].grid(True)
 
