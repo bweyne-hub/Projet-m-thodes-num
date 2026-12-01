@@ -51,7 +51,7 @@ class Etage:
     def __init__(self, m_vide, m_fuel, P, C_a, C):
         self.m_vide = m_vide        # masse a vide de l'etage [kg]
         self.m_fuel = m_fuel        # masse de carburant embarquee [kg]
-        self.poussée = P            # poussee fournie [N]
+        self.thrusts = P            # poussee fournie [N]
         self.C_a = C_a              # coefficient aerodynamique [m**2]
         self.fuel_consumption = C   # consommation (debit) de carburant [kg/s]
 
