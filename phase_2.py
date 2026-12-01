@@ -55,7 +55,31 @@ class Etage:
 
 
 # ==========================================
-# 3. FONCTIONS DE SIMULATION (RK4)
+# 3. SOLVEUR RK4 (FORME DEMANDÉE)
+# ==========================================
+def derivatives_rk_4(derivatives, x, y, h):
+    k_1 = derivatives(x, y)
+    k_2 = derivatives(x + h / 2, y + h / 2 * k_1)
+    k_3 = derivatives(x + h / 2, y + h / 2 * k_2)
+    k_4 = derivatives(x + h, y + h * k_3)
+    return (k_1 + 2 * k_2 + 2 * k_3 + k_4) / 6
+
+
+def rk_4(derivatives, x, y, x_max, h):
+    X = []
+    Y = []
+    X.append(x)
+    Y.append(y)
+    while x < x_max:
+        y = y + h * derivatives_rk_4(derivatives, x, y, h)
+        x = x + h
+        X.append(x)
+        Y.append(y)
+    return np.array(X), np.array(Y)
+
+
+# ==========================================
+# 4. ETAT INITIAL ET DÉRIVÉES (PHASE 2)
 # ==========================================
 def etat_initial():
     r = R_0 + h_0
@@ -67,253 +91,182 @@ def etat_initial():
     return np.concatenate([pos, vel])
 
 
-def calculer_acceleration(pos, vel, masse_tot, ca_tot, poussee_vec, atmo):
-    r = np.linalg.norm(pos)
-    h = r - R_0
-
-    a_grav = -(GxM_earth / (r ** 3)) * pos
-
-    v_air = np.cross(OMEGA_VEC, pos)
-    v_rel = vel - v_air
-    v_rel_norm = np.linalg.norm(v_rel)
-    rho = atmo.density(h)
-
-    if rho > 0.0 and v_rel_norm > 0.0:
-        a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / masse_tot
-    else:
-        a_aero = np.zeros(3)
-
-    a_poussee = poussee_vec / masse_tot
-    return a_grav + a_aero + a_poussee
-
-
-def pas_rk4(etat, dt, masse_tot, ca_tot, poussee_vec, atmo):
-    pos = etat[:3]
-    vel = etat[3:]
-
-    k1_r = vel
-    k1_v = calculer_acceleration(pos, vel, masse_tot, ca_tot, poussee_vec, atmo)
-
-    k2_r = vel + 0.5 * dt * k1_v
-    k2_v = calculer_acceleration(pos + 0.5 * dt * k1_r, k2_r, masse_tot, ca_tot, poussee_vec, atmo)
-
-    k3_r = vel + 0.5 * dt * k2_v
-    k3_v = calculer_acceleration(pos + 0.5 * dt * k2_r, k3_r, masse_tot, ca_tot, poussee_vec, atmo)
-
-    k4_r = vel + dt * k3_v
-    k4_v = calculer_acceleration(pos + dt * k3_r, k4_r, masse_tot, ca_tot, poussee_vec, atmo)
-
-    pos_suiv = pos + (dt / 6.0) * (k1_r + 2 * k2_r + 2 * k3_r + k4_r)
-    vel_suiv = vel + (dt / 6.0) * (k1_v + 2 * k2_v + 2 * k3_v + k4_v)
-
-    return np.concatenate([pos_suiv, vel_suiv])
-
-
-def simuler_phase2(t_turn=25.0, t_horiz=280.0, dt=0.5, t_max=6000.0):
-    """
-    Simule le lancement complet avec basculement progressif (gravity turn) :
-    - 0 <= t < t_turn  : poussee verticale (alpha = 0)
-    - t_turn <= t < t_horiz : inclinaison progressive de 0 a 90 degres
-    - t >= t_horiz : poussee horizontale (alpha = 90 degres) jusqu'a v_orb
-    """
+def simuler_phase2(t_turn=25.0, t_horiz=280.0, dt=1.0, t_max=5600.0):
     atmo = Atmosphere()
 
-    boosters = [Etage(3500.0, 40000.0, 1000000.0, 2.82, 333.33) for _ in range(4)]
-    etage2 = Etage(6500.0, 105000.0, 1000000.0, 3.42, 350.0)
-    etage3 = Etage(2250.0, 25200.0, 300000.0, 2.78, 105.0)
-    soyuz = Etage(7000.0, 0.0, 0.0, 2.86, 0.0)
+    m_v_b, m_f_b, P_b, ca_b, C_b = 3500.0, 40000.0, 1000000.0, 2.82, 333.33
+    m_v_2, m_f_2, P_2, ca_2, C_2 = 6500.0, 105000.0, 1000000.0, 3.42, 350.0
+    m_v_3, m_f_3, P_3, ca_3, C_3 = 2250.0, 25200.0, 300000.0, 2.78, 105.0
+    m_v_s, ca_s = 7000.0, 2.86
 
-    boosters_detaches = False
-    etage2_detache = False
-    etage3_detache = False
-    orbite_atteinte = False
+    t_fin_b = m_f_b / C_b
+    t_fin_2 = m_f_2 / C_2
+    t_fin_3 = m_f_3 / C_3
 
-    etat = etat_initial()
-    t = 0.0
+    instants = sorted(list(set(
+        [0.0, t_max]
+        + [t for t in [t_turn, t_horiz, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max]
+    )))
 
-    liste_t = []
-    liste_h = []
-    liste_v_rad = []
-    liste_v_tang = []
-    liste_angle = []
-    liste_acc_g = []
-    liste_pos = []
+    t_all = []
+    y_all = []
+    y_courant = etat_initial()
+    moteur_coupe = False
 
-    while t <= t_max:
-        pos = etat[:3]
-        vel = etat[3:]
-        r = np.linalg.norm(pos)
-        h = r - R_0
+    for i in range(len(instants) - 1):
+        t_debut = instants[i]
+        t_fin = instants[i + 1]
 
-        # Repere local radial / tangentiel (prograde)
-        e_r = pos / r
-        v_rad = float(np.dot(vel, e_r))
-        v_tang_vec = vel - v_rad * e_r
-        v_tang = float(np.linalg.norm(v_tang_vec))
-        e_t = v_tang_vec / v_tang
+        pos_d = y_courant[:3]
+        vel_d = y_courant[3:]
+        r_d = np.linalg.norm(pos_d)
+        h_d = r_d - R_0
+        e_r_d = pos_d / r_d
+        vr_d = np.dot(vel_d, e_r_d)
+        vt_d = np.linalg.norm(vel_d - vr_d * e_r_d)
 
-        # Loi d'inclinaison alpha(t) par rapport a la verticale locale e_r
-        if t < t_turn:
-            alpha = 0.0
-        elif t < t_horiz:
-            progression = (t - t_turn) / (t_horiz - t_turn)
-            alpha = (np.pi / 2.0) * progression
-        else:
-            alpha = np.pi / 2.0
+        # Coupure des moteurs si on a atteint l'altitude et la vitesse orbitale
+        if h_d >= 350000.0 and vt_d >= np.sqrt(GxM_earth / r_d):
+            moteur_coupe = True
 
-        # Direction de poussee dans le plan (e_r, e_t)
-        u_poussee = np.cos(alpha) * e_r + np.sin(alpha) * e_t
+        boosters_actifs = (not moteur_coupe) and (t_debut < t_fin_b)
+        etage2_actif = (not moteur_coupe) and (t_debut < t_fin_2)
+        etage3_actif = (not moteur_coupe) and (t_debut >= t_fin_2) and (t_debut < t_fin_2 + t_fin_3)
 
-        # Gestion de la separation des etages
-        if not boosters_detaches and boosters[0].m_fuel <= 0.0:
-            boosters_detaches = True
+        fuel_b = max(0.0, m_f_b - C_b * min(t_debut, t_fin_b))
+        fuel_2 = max(0.0, m_f_2 - C_2 * min(t_debut, t_fin_2))
+        fuel_3 = max(0.0, m_f_3 - C_3 * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
 
-        if not etage2_detache and etage2.m_fuel <= 0.0:
-            etage2_detache = True
+        masse_tot = m_v_s
+        ca_tot = ca_s
 
-        if not etage3_detache and etage3.m_fuel <= 0.0:
-            etage3_detache = True
+        if t_debut <= t_fin_b:
+            masse_tot += 4 * (m_v_b + fuel_b)
+            ca_tot += 4 * ca_b
 
-        # Calcul de la masse totale et du C_A total
-        masse_tot = soyuz.m_vide
-        ca_tot = soyuz.C_a
+        if t_debut <= t_fin_2:
+            masse_tot += (m_v_2 + fuel_2)
+            ca_tot += ca_2
 
-        if not boosters_detaches:
-            for b in boosters:
-                masse_tot += b.m_vide + b.m_fuel
-                ca_tot += b.C_a
+        if t_debut <= t_fin_2 + t_fin_3:
+            masse_tot += (m_v_3 + fuel_3)
+            ca_tot += ca_3
 
-        if not etage2_detache:
-            masse_tot += etage2.m_vide + etage2.m_fuel
-            ca_tot += etage2.C_a
-
-        if not etage3_detache:
-            masse_tot += etage3.m_vide + etage3.m_fuel
-            ca_tot += etage3.C_a
-
-        # Coupure automatique des moteurs quand la vitesse orbitale cible est atteinte
-        v_orb_locale = np.sqrt(GxM_earth / r)
-        if not orbite_atteinte and h >= 350000.0 and v_tang >= v_orb_locale:
-            orbite_atteinte = True
-
-        # Calcul de la poussee
+        debit_tot = 0.0
         poussee_tot = 0.0
-        if not orbite_atteinte:
-            if not boosters_detaches:
-                for b in boosters:
-                    if b.m_fuel > 0.0:
-                        poussee_tot += b.poussee
-                        b.m_fuel = max(0.0, b.m_fuel - b.fuel_consumption * dt)
+        if not moteur_coupe:
+            if boosters_actifs:
+                poussee_tot += 4 * P_b
+                debit_tot += 4 * C_b
+            if etage2_actif:
+                poussee_tot += P_2
+                debit_tot += C_2
+            if etage3_actif:
+                poussee_tot += P_3
+                debit_tot += C_3
 
-            if not etage2_detache and etage2.m_fuel > 0.0:
-                poussee_tot += etage2.poussee
-                etage2.m_fuel = max(0.0, etage2.m_fuel - etage2.fuel_consumption * dt)
+        def derivatives(t_local, etat):
+            pos = etat[:3]
+            vel = etat[3:]
+            r = np.linalg.norm(pos)
+            h = r - R_0
 
-            if boosters_detaches and etage2_detache and not etage3_detache:
-                if etage3.m_fuel > 0.0:
-                    poussee_tot += etage3.poussee
-                    etage3.m_fuel = max(0.0, etage3.m_fuel - etage3.fuel_consumption * dt)
+            # Repere local radial / tangentiel
+            e_r = pos / r
+            v_rad = np.dot(vel, e_r)
+            v_tang_vec = vel - v_rad * e_r
+            v_tang_norm = np.linalg.norm(v_tang_vec)
+            e_t = v_tang_vec / v_tang_norm if v_tang_norm > 0.0 else np.zeros(3)
 
-        poussee_vec = poussee_tot * u_poussee
+            # Angle d'inclinaison alpha par rapport a la verticale locale e_r
+            if t_local < t_turn:
+                alpha = 0.0
+            elif t_local < t_horiz:
+                alpha = (np.pi / 2.0) * (t_local - t_turn) / (t_horiz - t_turn)
+            else:
+                alpha = np.pi / 2.0
 
-        # Acceleration ressentie par les cosmonautes
-        v_rel = vel - np.cross(OMEGA_VEC, pos)
-        rho = atmo.density(h)
-        f_aero = -0.5 * rho * ca_tot * np.linalg.norm(v_rel) * v_rel
-        acc_cosmo = np.linalg.norm(poussee_vec + f_aero) / (masse_tot * g)
+            u_poussee = np.cos(alpha) * e_r + np.sin(alpha) * e_t
 
-        # Enregistrement
-        liste_t.append(t)
-        liste_h.append(h)
-        liste_v_rad.append(v_rad)
-        liste_v_tang.append(v_tang)
-        liste_angle.append(np.rad2deg(alpha))
-        liste_acc_g.append(acc_cosmo)
-        liste_pos.append(pos.copy())
+            m_t = max(m_v_s, masse_tot - debit_tot * (t_local - t_debut))
 
-        if t > 5.0 and h < 0.0:
+            a_grav = -(GxM_earth / (r ** 3)) * pos
+
+            v_air = np.cross(OMEGA_VEC, pos)
+            v_rel = vel - v_air
+            v_rel_norm = np.linalg.norm(v_rel)
+            rho = atmo.density(h)
+            if rho > 0.0 and v_rel_norm > 0.0:
+                a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
+            else:
+                a_aero = np.zeros(3)
+
+            a_poussee = (poussee_tot / m_t) * u_poussee
+            acc = a_grav + a_aero + a_poussee
+            return np.concatenate([vel, acc])
+
+        X_seg, Y_seg = rk_4(derivatives, t_debut, y_courant, t_fin, dt)
+
+        if len(t_all) > 0:
+            X_seg = X_seg[1:]
+            Y_seg = Y_seg[1:]
+
+        t_all.extend(X_seg)
+        y_all.extend(Y_seg)
+        y_courant = Y_seg[-1]
+
+        r_actuel = np.linalg.norm(y_courant[:3])
+        if t_fin > 5.0 and (r_actuel - R_0) < 0.0:
             break
 
-        etat = pas_rk4(etat, dt, masse_tot, ca_tot, poussee_vec, atmo)
-        t += dt
+    t_arr = np.array(t_all)
+    y_arr = np.array(y_all)
+    pos_arr = y_arr[:, :3]
+    vel_arr = y_arr[:, 3:]
+
+    r_arr = np.linalg.norm(pos_arr, axis=1)
+    h_arr = r_arr - R_0
+    v_rad_arr = np.zeros(len(t_arr))
+    v_tang_arr = np.zeros(len(t_arr))
+
+    for k in range(len(t_arr)):
+        e_r = pos_arr[k] / r_arr[k]
+        vr = np.dot(vel_arr[k], e_r)
+        v_rad_arr[k] = vr
+        v_tang_arr[k] = np.linalg.norm(vel_arr[k] - vr * e_r)
 
     return {
-        "t": np.array(liste_t),
-        "h": np.array(liste_h),
-        "v_rad": np.array(liste_v_rad),
-        "v_tang": np.array(liste_v_tang),
-        "angle": np.array(liste_angle),
-        "acc_g": np.array(liste_acc_g),
-        "pos": np.array(liste_pos)
+        "t": t_arr,
+        "h": h_arr,
+        "v_rad": v_rad_arr,
+        "v_tang": v_tang_arr,
+        "pos": pos_arr,
     }
 
 
-# ==========================================
-# 4. RECHERCHE SIMPLE DES PARAMETRES DE BASCULEMENT
-# ==========================================
 if __name__ == "__main__":
-    # On teste plusieurs instants de debut de basculement t_turn pour viser h ~ 400 km
-    meilleur_ecart = 1e12
-    meilleur_t_turn = 25.0
+    res = simuler_phase2(t_turn=25.0, t_horiz=280.0, dt=1.0, t_max=5600.0)
 
-    for t_turn_test in np.linspace(10.0, 50.0, 21):
-        res_test = simuler_phase2(t_turn=t_turn_test, t_horiz=280.0, dt=1.0, t_max=5800.0)
-        if np.min(res_test["h"][10:]) > 100000.0:  # Pas de retombe sur Terre
-            h_moy = np.mean(res_test["h"][600:])
-            ecart = abs(h_moy - TARGET_ALTITUDE)
-            if ecart < meilleur_ecart:
-                meilleur_ecart = ecart
-                meilleur_t_turn = t_turn_test
+    masque_orb = res["t"] > 600.0
+    if np.any(masque_orb):
+        print(f"Altitude min / max apres ascension : {np.min(res['h'][masque_orb])/1000:.1f} km / {np.max(res['h'][masque_orb])/1000:.1f} km")
+        print(f"Vitesse tangentielle moyenne : {np.mean(res['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_TARGET:.1f} m/s)")
 
-    print(f"Meilleur instant de debut de basculement trouve : t_turn = {meilleur_t_turn:.1f} s")
-
-    # Simulation complete sur environ une revolution (~92 min = 5600 s)
-    res = simuler_phase2(t_turn=meilleur_t_turn, t_horiz=280.0, dt=0.5, t_max=5600.0)
-
-    h_orb = res["h"][res["t"] > 600.0]
-    vt_orb = res["v_tang"][res["t"] > 600.0]
-    print(f"Altitude orbitale min / max : {np.min(h_orb)/1000:.1f} km / {np.max(h_orb)/1000:.1f} km")
-    print(f"Vitesse tangentielle moyenne en orbite : {np.mean(vt_orb):.1f} m/s (cible : {V_ORB_TARGET:.1f} m/s)")
-    print(f"Acceleration maximale subie par les cosmonautes : {np.max(res['acc_g']):.2f} g")
-
-    # Graphiques de la phase propulsee (0 -> 600 s) et de l'orbite
-    masque_ascension = res["t"] <= 600.0
-
-    fig, axs = plt.subplots(3, 1, figsize=(8, 9), sharex=True)
-
-    axs[0].plot(res["t"][masque_ascension], res["h"][masque_ascension] / 1000.0, label="Altitude")
+    fig, axs = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
+    masque_asc = res["t"] <= 600.0
+    axs[0].plot(res["t"][masque_asc], res["h"][masque_asc] / 1000.0, label="Altitude")
     axs[0].axhline(400.0, color="r", linestyle="--", label="Cible 400 km")
     axs[0].set_ylabel("Altitude [km]")
-    axs[0].set_title("Phase 2 : Ascension avec Gravity Turn")
+    axs[0].set_title("Phase 2 : Gravity Turn avec rk_4")
     axs[0].legend()
     axs[0].grid(True)
 
-    axs[1].plot(res["t"][masque_ascension], res["v_tang"][masque_ascension], label="Vitesse tangentielle")
-    axs[1].plot(res["t"][masque_ascension], res["v_rad"][masque_ascension], label="Vitesse radiale")
+    axs[1].plot(res["t"][masque_asc], res["v_tang"][masque_asc], label="Vitesse tangentielle")
     axs[1].axhline(V_ORB_TARGET, color="g", linestyle="--", label="Vitesse orbitale cible")
     axs[1].set_ylabel("Vitesse [m/s]")
+    axs[1].set_xlabel("Temps [s]")
     axs[1].legend()
     axs[1].grid(True)
 
-    axs[2].plot(res["t"][masque_ascension], res["acc_g"][masque_ascension], color="orange", label="Facteur de charge")
-    axs[2].set_ylabel("Acceleration [g]")
-    axs[2].set_xlabel("Temps [s]")
-    axs[2].legend()
-    axs[2].grid(True)
-
     plt.tight_layout()
-    plt.show()
-
-    # Vue 2D de l'orbite dans le plan equatorial (X, Y)
-    plt.figure(figsize=(6, 6))
-    theta_terre = np.linspace(0, 2 * np.pi, 300)
-    plt.plot(R_0 * np.cos(theta_terre) / 1000.0, R_0 * np.sin(theta_terre) / 1000.0, "b-", label="Terre")
-    plt.plot(R_TARGET * np.cos(theta_terre) / 1000.0, R_TARGET * np.sin(theta_terre) / 1000.0, "r--", label="Orbite cible 400 km")
-    plt.plot(res["pos"][:, 0] / 1000.0, res["pos"][:, 1] / 1000.0, "k-", label="Trajectoire Soyouz")
-    plt.axis("equal")
-    plt.xlabel("X [km]")
-    plt.ylabel("Y [km]")
-    plt.title("Trajectoire autour de la Terre (projection equatoriale)")
-    plt.legend()
-    plt.grid(True)
     plt.show()

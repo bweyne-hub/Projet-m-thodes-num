@@ -76,3 +76,52 @@ def etat_initial():
     # Vitesse due a la rotation de la Terre : v = omega x r
     vel = np.cross(omega_vec, pos)
     return np.concatenate([pos, vel])
+
+def calculer_acceleration(pos, vel, masse_tot, ca_tot, poussee_vec, atmo):
+    """
+    Calcule l'acceleration totale dans le referentiel geocentrique inertiel.
+    """
+    r = np.linalg.norm(pos)
+    h = r - R_0
+
+    # Gravite
+    a_grav = -(GxM_earth / (r ** 3)) * pos
+
+    # Frottements de l'air (avec rotation de la Terre)
+    v_air = np.cross(omega_vec, pos) 
+    v_rel = vel - v_air                 # vitesse relative de la fusée par rappor à l'air
+    v_rel_norm = np.linalg.norm(v_rel)
+    rho = atmo.density(h)
+
+    if rho > 0.0 and v_rel_norm > 0.0:
+        a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / masse_tot
+    else:
+        a_aero = np.zeros(3)
+
+    # Poussee
+    a_poussee = poussee_vec / masse_tot
+
+    return a_grav + a_aero + a_poussee
+
+
+def pas_rk_4(etat, dt, masse_tot, ca_tot, poussee_vec, atmo):
+    """Avance d'un pas de temps dt avec la methode de Runge-Kutta d'ordre 4."""
+    pos = etat[:3]
+    vel = etat[3:]
+
+    k1_r = vel
+    k1_v = calculer_acceleration(pos, vel, masse_tot, ca_tot, poussee_vec, atmo)
+
+    k2_r = vel + 0.5 * dt * k1_v
+    k2_v = calculer_acceleration(pos + 0.5 * dt * k1_r, k2_r, masse_tot, ca_tot, poussee_vec, atmo)
+
+    k3_r = vel + 0.5 * dt * k2_v
+    k3_v = calculer_acceleration(pos + 0.5 * dt * k2_r, k3_r, masse_tot, ca_tot, poussee_vec, atmo)
+
+    k4_r = vel + dt * k3_v
+    k4_v = calculer_acceleration(pos + dt * k3_r, k4_r, masse_tot, ca_tot, poussee_vec, atmo)
+
+    pos_suiv = pos + (dt / 6.0) * (k1_r + 2 * k2_r + 2 * k3_r + k4_r)
+    vel_suiv = vel + (dt / 6.0) * (k1_v + 2 * k2_v + 2 * k3_v + k4_v)
+
+    return np.concatenate([pos_suiv, vel_suiv])
