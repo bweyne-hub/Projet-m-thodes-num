@@ -99,7 +99,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0):
     """
     atmo = Atmosphere()
 
-    # Parametres fixes des etages (valeurs de l'enonce)
+    # Parametres fixes des etages : m_v_i = masse à vide, m_f_i = masse de carburant embarquée,
+    # P_i = poussée, ca_i = coeff. aerodynamique, C_i = debit
     m_v_b, m_f_b, P_b, ca_b, C_b = 3500.0, 40000.0, 1000000.0, 2.82, 333.33
     m_v_2, m_f_2, P_2, ca_2, C_2 = 6500.0, 105000.0, 1000000.0, 3.42, 350.0
     m_v_3, m_f_3, P_3, ca_3, C_3 = 2250.0, 25200.0, 300000.0, 2.78, 105.0
