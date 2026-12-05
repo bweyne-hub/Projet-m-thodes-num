@@ -1,8 +1,6 @@
 """
-phase1.py
----------
 Simulation de la Phase 1 :
-- Tir purement radial (poussee alignee selon e_r)
+- tir purement radial (poussee alignee selon e_r)
 - Recherche par dichotomie de la duree d'acceleration maximale permettant
   d'atteindre une vitesse radiale nulle (dr/dt = 0) a 400 km d'altitude.
 """

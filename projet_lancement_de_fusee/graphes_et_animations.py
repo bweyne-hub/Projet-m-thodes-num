@@ -208,14 +208,12 @@ if __name__ == "__main__":
     tracer_phase1(res_p1, duree_opt)
 
     # --- Etape 2 : Comparaison parametres initiaux vs ajustes ---
-    print("
-=== COMPARAISON PARAMETRES INITIAUX VS AJUSTES ===")
+    print("=== COMPARAISON PARAMETRES INITIAUX VS AJUSTES ===")
     res_init = simuler_mission_complete(utiliser_parametres_ajustes=False, activer_ordinateur_bord=False, t_max=5600.0)
     print(f"Parametres initiaux -> Altitude max : {np.max(res_init['h'])/1000:.1f} km (retombe sur Terre)")
 
     # --- Etape 3 : Mission complete avec/sans ordinateur de bord ---
-    print("
-=== MISSION COMPLETE & ORDINATEUR DE BORD ===")
+    print("=== MISSION COMPLETE & ORDINATEUR DE BORD ===")
     res_sans_obc = simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=False, t_max=11500.0)
     res_avec_obc = simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=True, t_max=11500.0)
 
