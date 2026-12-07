@@ -9,10 +9,7 @@ Simulation complete du vol spatial :
 """
 
 import numpy as np
-from initiation import (
-    R_0, g, GxM_earth, TARGET_ALTITUDE, R_TARGET, V_ORB_TARGET, OMEGA_VEC,
-    Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
-)
+from initiation import R_0, g, GxM, TARGET_ALTITUDE, R_TARGET, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=1500.0):
@@ -27,7 +24,7 @@ def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=150
         r = np.linalg.norm(pos)
         h = r - R_0
 
-        a_grav = -(GxM_earth / (r ** 3)) * pos
+        a_grav = -(GxM / (r ** 3)) * pos
 
         v_air = np.cross(OMEGA_VEC, pos)
         v_rel = vel - v_air
@@ -209,7 +206,7 @@ def simuler_mission_complete(
             r_loc = np.linalg.norm(p)
             h_loc = r_loc - R_0
 
-            a_g = -(GxM_earth / (r_loc ** 3)) * p
+            a_g = -(GxM / (r_loc ** 3)) * p
 
             v_r_air = v - np.cross(OMEGA_VEC, p)
             v_r_norm = np.linalg.norm(v_r_air)

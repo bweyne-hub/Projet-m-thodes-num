@@ -88,7 +88,6 @@ def derivatives_rk_4(derivatives, x, y, h):
     k_4 = derivatives(x + h, y + h * k_3)
     return (k_1 + 2 * k_2 + 2 * k_3 + k_4) / 6
 
-
 def rk_4(derivatives, x, y, x_max, h):
     """
     implementation de RK4 (d'après le cours)
@@ -132,9 +131,9 @@ def configurer_fusee(utiliser_parametres_ajustes=True):
     d'atteindre l'orbite a 400km
     """
     if utiliser_parametres_ajustes:
-        booster = Etage(m_vide=3500.0, m_fuel=40000.0, P=1100000.0, C_a=2.82, C=333.33)
-        etage2 = Etage(m_vide=6500.0, m_fuel=112000.0, P=1000000.0, C_a=3.42, C=350.0)
-        etage3 = Etage(m_vide=2250.0, m_fuel=25200.0, P=420000.0, C_a=2.78, C=147.0)
+        booster = Etage(m_vide=3500.0, m_fuel=40000.0, P=1500000.0, C_a=2.82, C=333.33)
+        etage2 = Etage(m_vide=6000.0, m_fuel=112000.0, P=1000000.0, C_a=3.42, C=350.0)
+        etage3 = Etage(m_vide=2250.0, m_fuel=25200.0, P=450000.0, C_a=2.78, C=147.0)
     else:
         booster = Etage(m_vide=3500.0, m_fuel=40000.0, P=1000000.0, C_a=2.82, C=333.33)
         etage2 = Etage(m_vide=6500.0, m_fuel=105000.0, P=1000000.0, C_a=3.42, C=350.0)

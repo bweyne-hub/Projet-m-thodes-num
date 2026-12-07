@@ -7,10 +7,7 @@ Simulation de la Phase 2 :
 """
 
 import numpy as np
-from initiation import (
-    R_0, GxM_earth, V_ORB_TARGET, OMEGA_VEC,
-    Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
-)
+from initiation import R_0, GxM, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_phase2(
@@ -56,7 +53,7 @@ def simuler_phase2(
         vt_d = np.linalg.norm(vel_d - vr_d * e_r_d)
 
         # Coupure automatique des moteurs quand l'altitude et la vitesse orbitale sont atteintes
-        if h_d >= 380000.0 and vt_d >= np.sqrt(GxM_earth / r_d):
+        if h_d >= 380000.0 and vt_d >= np.sqrt(GxM / r_d):
             moteur_coupe = True
 
         boosters_actifs = (not moteur_coupe) and (t_debut < t_fin_b)
@@ -119,7 +116,7 @@ def simuler_phase2(
             u_poussee = np.cos(alpha) * e_r + np.sin(alpha) * e_t
             m_t = max(soyuz.m_vide, masse_tot - debit_tot * (t_local - t_debut))
 
-            a_grav = -(GxM_earth / (r ** 3)) * pos
+            a_grav = -(GxM / (r ** 3)) * pos
 
             v_air = np.cross(OMEGA_VEC, pos)
             v_rel = vel - v_air

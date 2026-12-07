@@ -1,15 +1,12 @@
 """
 Simulation de la Phase 1 :
 - tir purement radial (poussee alignee selon e_r)
-- Recherche par dichotomie de la duree d'acceleration maximale permettant
+- Recherche de la duree d'acceleration maximale permettant
   d'atteindre une vitesse radiale nulle (dr/dt = 0) a 400 km d'altitude.
 """
 
 import numpy as np
-from initiation import (
-    R_0, g, GxM_earth, TARGET_ALTITUDE, OMEGA_VEC,
-    Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
-)
+from initiation import R_0, g, GxM, TARGET_ALTITUDE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajustes=False):
@@ -86,7 +83,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             m_t = max(soyuz.m_vide, masse_tot - debit_tot * (t_local - t_debut))
 
             # 1. Gravite
-            a_grav = -(GxM_earth / (r ** 3)) * pos
+            a_grav = -(GxM / (r ** 3)) * pos
 
             # 2. Frottements de l'air (l'air tourne avec la Terre)
             v_air = np.cross(OMEGA_VEC, pos)
