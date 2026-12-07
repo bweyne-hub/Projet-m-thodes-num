@@ -23,10 +23,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
     t_fin_3 = etage3.max_burn_time()
 
     # Decoupage aux instants d'allumage, separation et coupure
-    instants = sorted(list(set(
-        [0.0, t_max]
-        + [t for t in [duree_poussee, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max]
-    )))
+    instants = sorted(list(set([0.0, t_max] + [t for t in [duree_poussee, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
     t_all = []
     y_all = []
@@ -130,22 +127,12 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         v_tang_arr[k] = np.linalg.norm(vel_arr[k] - vr * e_r)
 
     idx_apo = int(np.argmax(h_arr))
-    return {
-        "t": t_arr,
-        "y": y_arr,
-        "h": h_arr,
-        "v_rad": v_rad_arr,
-        "v_tang": v_tang_arr,
-        "h_apogee": h_arr[idx_apo],
-        "t_apogee": t_arr[idx_apo],
-        "vr_apogee": v_rad_arr[idx_apo],
-        "vt_apogee": v_tang_arr[idx_apo],
-    }
+    return {"t": t_arr,"y": y_arr,"h": h_arr, "v_rad": v_rad_arr, "v_tang": v_tang_arr, "h_apogee": h_arr[idx_apo], "t_apogee": t_arr[idx_apo], "vr_apogee": v_rad_arr[idx_apo], "vt_apogee": v_tang_arr[idx_apo]}
 
 
-def trouver_duree_poussee_radiale(t_min=40.0, t_max=150.0, n_iter=25, dt=0.5):
+def trouver_duree_poussee_radiale(t_min=0.0, t_max=300.0, n_iter=25, dt=0.5):
     """
-    Recherche par dichotomie la duree de poussee radiale donnant h_apogee = 400 km.
+    Recherche la duree de poussee radiale donnant h_apogee = 400 km.
     """
     for _ in range(n_iter):
         t_milieu = 0.5 * (t_min + t_max)
