@@ -1,7 +1,7 @@
 """
 Simulation complete du lancement :
-1. Ascension avec gravity turn et separation successive des etages
-2. Calcul de la trajectoire balistique de retombee des etages largues (debris)
+1. Ascension avec gravity turn et separation des etages
+2. Calcul de la trajectoire de retombee des etages detaches (debris)
 3. Ordinateur de bord pour stabiliser l'orbite circulaire autour de 400 km
 4. Calcul de l'acceleration subie par les cosmonautes (en g)
 """

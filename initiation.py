@@ -143,3 +143,4 @@ def configurer_fusee(utiliser_parametres_ajustes=True):
 
     
     return booster, etage2, etage3, module
+

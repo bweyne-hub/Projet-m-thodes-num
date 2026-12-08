@@ -8,8 +8,7 @@ Simulation de la Phase 1 :
 import numpy as np
 from initiation import R_0, g, GxM, TARGET_ALTITUDE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
-
-def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajustes=False):
+def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajustes=True):
     """
     Simule un tir purement radial avec coupure des moteurs a t = duree_poussee.
     Retourne un dictionnaire contenant les tableaux de temps, altitude, vitesses
@@ -33,6 +32,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         t_debut = instants[i]
         t_fin = instants[i + 1]
 
+        # definit quels elements sont encore actifs (booleen)
         boosters_actifs = (t_debut < t_fin_b)
         etage2_actif = (t_debut < t_fin_2)
         etage3_actif = (t_debut >= t_fin_2) and (t_debut < t_fin_2 + t_fin_3)
@@ -57,7 +57,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             masse_tot += etage3.m_vide + fuel_3
             ca_tot += etage3.C_a
 
-        # debit de carburant des elements actifs
+        # debit de carburant et poussee des elements actifs
         debit_tot = 0.0
         poussee_tot = 0.0
         if t_debut < duree_poussee:
@@ -75,8 +75,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             pos = etat[:3]
             vel = etat[3:]
             r = np.linalg.norm(pos)
-            h = r - R_0
-            e_r = pos / r
+            h = r - R_0     # altitude
+            e_r = pos / r # vecteur unitaire vertical local
 
             # masse a l'instant t_local
             m_t = max(module.m_vide, masse_tot - debit_tot * (t_local - t_debut))
@@ -84,7 +84,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             # acceleration due a la gravite
             a_grav = -(GxM / (r ** 3)) * pos
 
-            # acceleration due aux de l'air
+            # acceleration due aux frottements de l'air
             v_air = np.cross(OMEGA_VEC, pos)
             v_rel = vel - v_air
             v_rel_norm = np.linalg.norm(v_rel)
@@ -99,7 +99,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
 
             return np.concatenate([vel, a_grav + a_aero + a_poussee])
 
-        X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt)
+        X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt) # ici, X = temps, Y = vecteur etat
 
         if len(t_all) > 0:
             X_seg = X_seg[1:]
@@ -129,7 +129,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         v_rad_arr[k] = vr
         v_tang_arr[k] = np.linalg.norm(vel_arr[k] - vr * e_r)
 
-    idx_apo = int(np.argmax(h_arr))
+    idx_apo = int(np.argmax(h_arr)) # index de l'altitude a l'apogee
     return {"t": t_arr,"y": y_arr,"h": h_arr, "v_rad": v_rad_arr, "v_tang": v_tang_arr, "h_apogee": h_arr[idx_apo], "t_apogee": t_arr[idx_apo], "vr_apogee": v_rad_arr[idx_apo], "vt_apogee": v_tang_arr[idx_apo]}
 
 

@@ -1,6 +1,4 @@
 """
-graphes_et_animations.py
-------------------------
 Fichier principal tres simple pour lancer les simulations et afficher :
 1. Les graphiques de la Phase 1 (tir radial)
 2. Les graphiques de la mission complete (altitude, vitesse, acceleration en g)

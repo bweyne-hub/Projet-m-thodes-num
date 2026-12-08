@@ -8,24 +8,21 @@ import numpy as np
 from initiation import R_0, GxM, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
-def simuler_phase2(t_turn=22.0, t_horiz=290.0, dt=1.0, t_max=5600.0, utiliser_parametres_ajustes=True):
+def simuler_phase2(t_turn=15.0, t_horiz=290.0, dt=1.0, t_max=5600.0, utiliser_parametres_ajustes=True):
     """
     Simule la mise en orbite avec "gravity turn" progressif :
     - 0 <= t < t_turn       : poussee radiale (alpha = 0)
     - t_turn <= t < t_horiz : inclinaison progressive de 0 a pi/2
     - t >= t_horiz          : poussee tangentielle (alpha = pi/2)
     """
-    atmo = Atmosphere()
+    atm = Atmosphere()
     booster, etage2, etage3, soyuz = configurer_fusee(utiliser_parametres_ajustes)
 
     t_fin_b = booster.max_burn_time()
     t_fin_2 = etage2.max_burn_time()
     t_fin_3 = etage3.max_burn_time()
 
-    instants = sorted(list(set(
-        [0.0, t_max]
-        + [t for t in [t_turn, t_horiz, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max]
-    )))
+    instants = sorted(list(set([0.0, t_max] + [t for t in [t_turn, t_horiz, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
     t_all = []
     y_all = []
@@ -113,7 +110,7 @@ def simuler_phase2(t_turn=22.0, t_horiz=290.0, dt=1.0, t_max=5600.0, utiliser_pa
             v_air = np.cross(OMEGA_VEC, pos)
             v_rel = vel - v_air
             v_rel_norm = np.linalg.norm(v_rel)
-            rho = atmo.density(h)
+            rho = atm.density(h)
             if rho > 0.0 and v_rel_norm > 0.0:
                 a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
             else:
