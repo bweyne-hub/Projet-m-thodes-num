@@ -15,8 +15,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
     Retourne un dictionnaire contenant les tableaux de temps, altitude, vitesses
     et les grandeurs a l'apogee.
     """
-    atmo = Atmosphere()
-    booster, etage2, etage3, soyuz = configurer_fusee(utiliser_parametres_ajustes)
+    atm = Atmosphere()
+    booster, etage2, etage3, module = configurer_fusee(utiliser_parametres_ajustes)
 
     t_fin_b = booster.max_burn_time()
     t_fin_2 = etage2.max_burn_time()
@@ -26,8 +26,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
     instants = sorted(list(set([0.0, t_max] + [t for t in [duree_poussee, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
     t_all = []
-    y_all = []
-    y_courant = etat_initial_kourou()
+    y_all = []                          # regroupe tous les vecteurs etat de la fusee
+    y_actuel = etat_initial_kourou()    # vecteur etat actuel de la fusee (au debut = etat_initial_kourou)
 
     for i in range(len(instants) - 1):
         t_debut = instants[i]
@@ -42,8 +42,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_consumption * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
 
         # Masse totale et coefficient C_A des elements encore attaches
-        masse_tot = soyuz.m_vide
-        ca_tot = soyuz.C_a
+        masse_tot = module.m_vide
+        ca_tot = module.C_a
 
         if t_debut <= t_fin_b:
             masse_tot += 4 * (booster.m_vide + fuel_b)
@@ -57,6 +57,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             masse_tot += etage3.m_vide + fuel_3
             ca_tot += etage3.C_a
 
+        # debit de carburant des elements actifs
         debit_tot = 0.0
         poussee_tot = 0.0
         if t_debut < duree_poussee:
@@ -77,27 +78,28 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             h = r - R_0
             e_r = pos / r
 
-            m_t = max(soyuz.m_vide, masse_tot - debit_tot * (t_local - t_debut))
+            # masse a l'instant t_local
+            m_t = max(module.m_vide, masse_tot - debit_tot * (t_local - t_debut))
 
-            # 1. Gravite
+            # acceleration due a la gravite
             a_grav = -(GxM / (r ** 3)) * pos
 
-            # 2. Frottements de l'air (l'air tourne avec la Terre)
+            # acceleration due aux de l'air
             v_air = np.cross(OMEGA_VEC, pos)
             v_rel = vel - v_air
             v_rel_norm = np.linalg.norm(v_rel)
-            rho = atmo.density(h)
+            rho = atm.density(h)
             if rho > 0.0 and v_rel_norm > 0.0:
                 a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
             else:
                 a_aero = np.zeros(3)
 
-            # 3. Poussee purement radiale
+            # acceleration due a la poussee (radiale)
             a_poussee = (poussee_tot / m_t) * e_r
 
             return np.concatenate([vel, a_grav + a_aero + a_poussee])
 
-        X_seg, Y_seg = rk_4(derivatives, t_debut, y_courant, t_fin, dt)
+        X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt)
 
         if len(t_all) > 0:
             X_seg = X_seg[1:]
@@ -105,11 +107,12 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
 
         t_all.extend(X_seg)
         y_all.extend(Y_seg)
-        y_courant = Y_seg[-1]
+        y_actuel = Y_seg[-1]
 
-        if t_fin > 5.0 and (np.linalg.norm(y_courant[:3]) - R_0) < 0.0:
+        if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
+    # met sous forme array les listes t_all, y_all
     t_arr = np.array(t_all)
     y_arr = np.array(y_all)
     pos_arr = y_arr[:, :3]

@@ -139,5 +139,5 @@ def configurer_fusee(utiliser_parametres_ajustes=True):
         etage2 = Etage(m_vide=6500.0, m_fuel=105000.0, P=1000000.0, C_a=3.42, C=350.0)
         etage3 = Etage(m_vide=2250.0, m_fuel=25200.0, P=300000.0, C_a=2.78, C=105.0)
 
-    fusee = Etage(m_vide=7000.0, m_fuel=0.0, P=0.0, C_a=2.86, C=0.0)
-    return booster, etage2, etage3, fusee
+    module = Etage(m_vide=7000.0, m_fuel=0.0, P=0.0, C_a=2.86, C=0.0)
+    return booster, etage2, etage3, module
