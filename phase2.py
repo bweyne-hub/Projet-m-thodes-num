@@ -1,27 +1,19 @@
 """
-phase2.py
----------
 Simulation de la Phase 2 :
 - Basculement progressif de la poussee ("gravity turn") entre la verticale locale e_r
-  et l'horizontale prograde e_t afin d'atteindre v_orb = sqrt(GM / r) a 400 km.
+  et la tangente e_t afin d'atteindre v_orb = sqrt(GM / r) a 400 km.
 """
 
 import numpy as np
 from initiation import R_0, GxM, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
-def simuler_phase2(
-    t_turn=22.0,
-    t_horiz=290.0,
-    dt=1.0,
-    t_max=5600.0,
-    utiliser_parametres_ajustes=True
-):
+def simuler_phase2(t_turn=22.0, t_horiz=290.0, dt=1.0, t_max=5600.0, utiliser_parametres_ajustes=True):
     """
-    Simule la mise en orbite avec basculement progressif de la poussee :
-    - 0 <= t < t_turn       : poussee verticale (alpha = 0)
+    Simule la mise en orbite avec "gravity turn" progressif :
+    - 0 <= t < t_turn       : poussee radiale (alpha = 0)
     - t_turn <= t < t_horiz : inclinaison progressive de 0 a pi/2
-    - t >= t_horiz          : poussee horizontale prograde (alpha = pi/2)
+    - t >= t_horiz          : poussee tangentielle (alpha = pi/2)
     """
     atmo = Atmosphere()
     booster, etage2, etage3, soyuz = configurer_fusee(utiliser_parametres_ajustes)
@@ -37,15 +29,15 @@ def simuler_phase2(
 
     t_all = []
     y_all = []
-    y_courant = etat_initial_kourou()
+    y_actuel = etat_initial_kourou()
     moteur_coupe = False
 
     for i in range(len(instants) - 1):
         t_debut = instants[i]
         t_fin = instants[i + 1]
 
-        pos_d = y_courant[:3]
-        vel_d = y_courant[3:]
+        pos_d = y_actuel[:3]
+        vel_d = y_actuel[3:]
         r_d = np.linalg.norm(pos_d)
         h_d = r_d - R_0
         e_r_d = pos_d / r_d
@@ -105,7 +97,7 @@ def simuler_phase2(
             v_tang_norm = np.linalg.norm(v_tang_vec)
             e_t = v_tang_vec / v_tang_norm if v_tang_norm > 0.0 else np.zeros(3)
 
-            # Loi d'inclinaison alpha(t)
+            # inclinaison alpha(t), on a choisi une loi lineaire a partir de l'instant t_turn jusqu'a t_horiz
             if t_local < t_turn:
                 alpha = 0.0
             elif t_local < t_horiz:
@@ -130,7 +122,7 @@ def simuler_phase2(
             a_poussee = (poussee_tot / m_t) * u_poussee
             return np.concatenate([vel, a_grav + a_aero + a_poussee])
 
-        X_seg, Y_seg = rk_4(derivatives, t_debut, y_courant, t_fin, dt)
+        X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt)
 
         if len(t_all) > 0:
             X_seg = X_seg[1:]
@@ -138,9 +130,9 @@ def simuler_phase2(
 
         t_all.extend(X_seg)
         y_all.extend(Y_seg)
-        y_courant = Y_seg[-1]
+        y_actuel = Y_seg[-1]
 
-        if t_fin > 5.0 and (np.linalg.norm(y_courant[:3]) - R_0) < 0.0:
+        if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
     t_arr = np.array(t_all)
@@ -159,18 +151,12 @@ def simuler_phase2(
         v_rad_arr[k] = vr
         v_tang_arr[k] = np.linalg.norm(vel_arr[k] - vr * e_r)
 
-    return {
-        "t": t_arr,
-        "y": y_arr,
-        "h": h_arr,
-        "v_rad": v_rad_arr,
-        "v_tang": v_tang_arr,
-    }
+    return {"t": t_arr, "y": y_arr, "h": h_arr, "v_rad": v_rad_arr, "v_tang": v_tang_arr}
 
 
 if __name__ == "__main__":
-    res = simuler_phase2(utiliser_parametres_ajustes=True)
-    masque_orb = res["t"] > 600.0
+    resultat = simuler_phase2(utiliser_parametres_ajustes=True)
+    masque_orb = resultat["t"] > 600.0
     if np.any(masque_orb):
-        print(f"[Phase 2] Altitude min / max : {np.min(res['h'][masque_orb])/1000:.1f} km / {np.max(res['h'][masque_orb])/1000:.1f} km")
-        print(f"[Phase 2] Vitesse tangentielle moyenne : {np.mean(res['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_TARGET:.1f} m/s)")
+        print(f"Phase 2 : Altitude min / max : {np.min(resultat['h'][masque_orb])/1000:.1f} km / {np.max(resultat['h'][masque_orb])/1000:.1f} km")
+        print(f"Phase 2 : Vitesse tangentielle moyenne : {np.mean(resultat['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_TARGET:.1f} m/s)")

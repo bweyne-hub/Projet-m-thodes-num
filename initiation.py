@@ -27,9 +27,9 @@ KOUROU_LAT_RAD = np.deg2rad(KOUROU_LAT_DEG)
 KOUROU_LON_RAD = np.deg2rad(KOUROU_LON_DEG)
 OMEGA_EFF = omega * np.cos(KOUROU_LAT_RAD)
 
-TARGET_ALTITUDE = 400000.0              # Altitude cible de l'orbite circulaire [m]
-R_TARGET = R_0 + TARGET_ALTITUDE        # Rayon orbital cible [m]
-V_ORB_TARGET = float(np.sqrt(GxM / R_TARGET))
+TARGET_ALTITUDE = 400000.0              # altitude cible de l'orbite circulaire [m]
+R_TARGET = R_0 + TARGET_ALTITUDE        # rayon orbital cible [m]
+V_ORB_TARGET = float(np.sqrt(GxM / R_TARGET)) # vitesse minimale de mise en orbite [m/s]
 
 OMEGA_VEC = np.array([0.0, 0.0, omega])
 
@@ -134,10 +134,12 @@ def configurer_fusee(utiliser_parametres_ajustes=True):
         booster = Etage(m_vide=3500.0, m_fuel=40000.0, P=1000000.0, C_a=2.82, C=333.33)
         etage2 = Etage(m_vide=6500.0, m_fuel=105000.0, P=1500000.0, C_a=3.42, C=350.0)
         etage3 = Etage(m_vide=2250.0, m_fuel=25200.0, P=450000.0, C_a=2.78, C=147.0)
+        module = Etage(m_vide=5500.0, m_fuel=0.0, P=0.0, C_a=2.86, C=0.0)
     else:
         booster = Etage(m_vide=3500.0, m_fuel=40000.0, P=1000000.0, C_a=2.82, C=333.33)
         etage2 = Etage(m_vide=6500.0, m_fuel=105000.0, P=1000000.0, C_a=3.42, C=350.0)
         etage3 = Etage(m_vide=2250.0, m_fuel=25200.0, P=300000.0, C_a=2.78, C=105.0)
+        module = Etage(m_vide=7000.0, m_fuel=0.0, P=0.0, C_a=2.86, C=0.0)
 
-    module = Etage(m_vide=7000.0, m_fuel=0.0, P=0.0, C_a=2.86, C=0.0)
+    
     return booster, etage2, etage3, module
