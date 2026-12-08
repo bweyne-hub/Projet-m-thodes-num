@@ -53,7 +53,7 @@ def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=150
     return np.array(t_vals), np.array(y_vals)
 
 
-def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=True, t_turn=22.0, t_horiz=290.0, dt=1.0, t_max=11500.0):
+def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=True, t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=11500.0):
     """
     Simule la mission complete :
     - Ascension propulsee + separation des etages
@@ -157,7 +157,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
             erreur_r = r - R_TARGET
             erreur_vt = v_tang - V_ORB_TARGET
 
-            if abs(erreur_r) > 250.0 or abs(v_rad) > 1.5 or abs(erreur_vt) > 1.5:
+            if abs(erreur_r) > 20.0 or abs(v_rad) > 1.5 or abs(erreur_vt) > 1.5:
                 Kp = 1.2e-4
                 Kd = 2.5e-2
                 Kv = 3.0e-2

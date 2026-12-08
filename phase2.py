@@ -8,7 +8,7 @@ import numpy as np
 from initiation import R_0, GxM, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
-def simuler_phase2(t_turn=15.0, t_horiz=290.0, dt=1.0, t_max=5600.0, utiliser_parametres_ajustes=True):
+def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utiliser_parametres_ajustes=True):
     """
     Simule la mise en orbite avec "gravity turn" progressif :
     - 0 <= t < t_turn       : poussee radiale (alpha = 0)
