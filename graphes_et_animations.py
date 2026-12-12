@@ -4,9 +4,6 @@ Fichier principal tres simple pour lancer les simulations et afficher :
 2. Les graphiques de la mission complete (altitude, vitesse, acceleration en g)
 3. L'animation 1 : le decollage et la chute des etages depuis Kourou
 4. L'animation 2 : la trajectoire de la fusee autour de la Terre
-
-Comment l'utiliser ?
-Il suffit d'executer ce fichier (bouton Run dans VS Code / Spyder ou `python graphes_et_animations.py`).
 """
 
 import numpy as np
