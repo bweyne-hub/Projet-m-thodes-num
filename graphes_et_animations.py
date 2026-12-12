@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 # On importe les constantes et les fonctions depuis nos autres fichiers
-from initiation import R_0, R_TARGET, V_ORB_TARGET, OMEGA_VEC
+from initiation import R_0, R_CIBLE, V_ORB_CIBLE, OMEGA_VEC
 from phase1 import simuler_phase1, trouver_duree_poussee_radiale
 from mission_complete import simuler_mission_complete
 
@@ -80,7 +80,7 @@ def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
     plt.subplot(3, 1, 2)
     plt.plot(temps_avec, v_tang, color="green", label="Vitesse tangentielle")
     plt.plot(temps_avec, v_rad, color="purple", label="Vitesse radiale")
-    plt.axhline(V_ORB_TARGET, color="black", linestyle=":", label="Vitesse orbitale cible")
+    plt.axhline(V_ORB_CIBLE, color="black", linestyle=":", label="Vitesse orbitale cible")
     plt.ylabel("Vitesse [m/s]")
     plt.legend()
     plt.grid(True)
@@ -222,8 +222,8 @@ def lancer_animation_orbite(resultat):
     x_terre = (R_0 / 1000.0) * np.cos(angles)
     y_terre = (R_0 / 1000.0) * np.sin(angles)
 
-    x_cible = (R_TARGET / 1000.0) * np.cos(angles)
-    y_cible = (R_TARGET / 1000.0) * np.sin(angles)
+    x_cible = (R_CIBLE / 1000.0) * np.cos(angles)
+    y_cible = (R_CIBLE / 1000.0) * np.sin(angles)
 
     fig, ax = plt.subplots(figsize=(7, 7))
     ax.fill(x_terre, y_terre, color="skyblue", alpha=0.6, label="Terre")

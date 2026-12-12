@@ -5,7 +5,7 @@ Simulation de la Phase 2 :
 """
 
 import numpy as np
-from initiation import R_0, GxM, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
+from initiation import R_0, GxM, V_ORB_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utiliser_parametres_ajustes=True):
@@ -24,10 +24,10 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
 
     instants = sorted(list(set([0.0, t_max] + [t for t in [t_turn, t_horiz, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
-    t_all = []
-    y_all = []
-    y_actuel = etat_initial_kourou()
-    moteur_coupe = False
+    liste_t = []        # liste contenant tous les instants t
+    liste_y = []           # liste contenant tous les vecteurs etat de la fusee
+    y_actuel = etat_initial_kourou()   # vecteur etat actuel de la fusee (au debut = etat_initial_kourou)
+    moteur_coupe = False        # on coupera les moteurs lorsque V_ORB_CIBLE et ALTITUDE_CIBLE seront atteintes
 
     for i in range(len(instants) - 1):
         t_debut = instants[i]
@@ -121,19 +121,19 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
 
         X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt)
 
-        if len(t_all) > 0:
+        if len(liste_t) > 0:
             X_seg = X_seg[1:]
             Y_seg = Y_seg[1:]
 
-        t_all.extend(X_seg)
-        y_all.extend(Y_seg)
+        liste_t.extend(X_seg)
+        liste_y.extend(Y_seg)
         y_actuel = Y_seg[-1]
 
         if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
-    t_arr = np.array(t_all)
-    y_arr = np.array(y_all)
+    t_arr = np.array(liste_t)
+    y_arr = np.array(liste_y)
     pos_arr = y_arr[:, :3]
     vel_arr = y_arr[:, 3:]
 
@@ -156,4 +156,4 @@ if __name__ == "__main__":
     masque_orb = resultat["t"] > 600.0
     if np.any(masque_orb):
         print(f"Phase 2 : Altitude min / max : {np.min(resultat['h'][masque_orb])/1000:.1f} km / {np.max(resultat['h'][masque_orb])/1000:.1f} km")
-        print(f"Phase 2 : Vitesse tangentielle moyenne : {np.mean(resultat['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_TARGET:.1f} m/s)")
+        print(f"Phase 2 : Vitesse tangentielle moyenne : {np.mean(resultat['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_CIBLE:.1f} m/s)")

@@ -6,7 +6,7 @@ Simulation de la Phase 1 :
 """
 
 import numpy as np
-from initiation import R_0, g, GxM, TARGET_ALTITUDE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
+from initiation import R_0, g, GxM, ALTITUDE_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajustes=False):
     """
@@ -24,8 +24,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
     # Decoupage aux instants d'allumage, separation et coupure
     instants = sorted(list(set([0.0, t_max] + [t for t in [duree_poussee, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
-    t_all = []                          # vecteur contenant tous les instants t
-    y_all = []                          # vecteur contenant tous les vecteurs etat de la fusee
+    liste_t = []                          # liste contenant tous les instants t
+    liste_y = []                          # liste contenant tous les vecteurs etat de la fusee
     y_actuel = etat_initial_kourou()    # vecteur etat actuel de la fusee (au debut = etat_initial_kourou)
 
     for i in range(len(instants) - 1):
@@ -101,20 +101,20 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
 
         X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt) # ici, X = temps, Y = vecteur etat
 
-        if len(t_all) > 0:
+        if len(liste_t) > 0:
             X_seg = X_seg[1:]
             Y_seg = Y_seg[1:]
 
-        t_all.extend(X_seg)
-        y_all.extend(Y_seg)
+        liste_t.extend(X_seg)
+        liste_y.extend(Y_seg)
         y_actuel = Y_seg[-1]
 
         if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
-    # met sous forme array les listes t_all, y_all
-    t_arr = np.array(t_all)
-    y_arr = np.array(y_all)
+    # met sous forme array les listes liste_t, liste_y
+    t_arr = np.array(liste_t)
+    y_arr = np.array(liste_y)
     pos_arr = y_arr[:, :3]
     vel_arr = y_arr[:, 3:]
 
@@ -140,7 +140,7 @@ def trouver_duree_poussee_radiale(t_min=0.0, t_max=300.0, n_iter=25, dt=0.5):
     for _ in range(n_iter):
         t_milieu = 0.5 * (t_min + t_max)
         res = simuler_phase1(duree_poussee=t_milieu, dt=dt)
-        if res["h_apogee"] < TARGET_ALTITUDE:
+        if res["h_apogee"] < ALTITUDE_CIBLE:
             t_min = t_milieu
         else:
             t_max = t_milieu

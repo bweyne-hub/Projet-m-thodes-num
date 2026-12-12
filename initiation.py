@@ -27,9 +27,9 @@ KOUROU_LAT_RAD = np.deg2rad(KOUROU_LAT_DEG)
 KOUROU_LON_RAD = np.deg2rad(KOUROU_LON_DEG)
 OMEGA_EFF = omega * np.cos(KOUROU_LAT_RAD)
 
-TARGET_ALTITUDE = 400000.0              # altitude cible de l'orbite circulaire [m]
-R_TARGET = R_0 + TARGET_ALTITUDE        # rayon orbital cible [m]
-V_ORB_TARGET = float(np.sqrt(GxM / R_TARGET)) # vitesse minimale de mise en orbite [m/s]
+ALTITUDE_CIBLE = 400000.0              # altitude cible de l'orbite circulaire [m]
+R_CIBLE = R_0 + ALTITUDE_CIBLE        # rayon orbital cible [m]
+V_ORB_CIBLE = float(np.sqrt(GxM / R_CIBLE)) # vitesse minimale de mise en orbite [m/s]
 
 OMEGA_VEC = np.array([0.0, 0.0, omega])
 

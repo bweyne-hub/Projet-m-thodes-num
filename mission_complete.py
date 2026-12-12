@@ -7,7 +7,7 @@ Simulation complete du lancement :
 """
 
 import numpy as np
-from initiation import R_0, g, GxM, TARGET_ALTITUDE, R_TARGET, V_ORB_TARGET, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
+from initiation import R_0, g, GxM, ALTITUDE_CIBLE, R_CIBLE, V_ORB_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=1500.0):
@@ -125,7 +125,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
 
         # Coupure de la propulsion principale une fois l'orbite atteinte
         if not moteur_principal_coupe:
-            if h >= TARGET_ALTITUDE - 2000.0 and v_tang >= V_ORB_TARGET - 15.0:
+            if h >= ALTITUDE_CIBLE - 2000.0 and v_tang >= V_ORB_CIBLE - 15.0:
                 moteur_principal_coupe = True
 
         # Determination de la force de poussee instantanee
@@ -154,8 +154,8 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
 
         elif activer_ordinateur_bord and h > 150000.0:
             # Ordinateur de bord en orbite
-            erreur_r = r - R_TARGET
-            erreur_vt = v_tang - V_ORB_TARGET
+            erreur_r = r - R_CIBLE
+            erreur_vt = v_tang - V_ORB_CIBLE
 
             if abs(erreur_r) > 20.0 or abs(v_rad) > 1.5 or abs(erreur_vt) > 1.5:
                 Kp = 1.2e-4
