@@ -67,15 +67,15 @@ class Etage:
         self.m_fuel = m_fuel            # masse de carburant embarquee [kg]
         self.poussee = P                # poussee fournie [N]
         self.C_a = C_a                  # coefficient aerodynamique [m**2]
-        self.fuel_consumption = C       # debit de carburant [kg/s]
+        self.fuel_debit = C       # debit de carburant [kg/s]
 
     def max_burn_time(self):
         """
         Temps maximal de combustion de tout le carburant de l'etage [s].
         """
-        if self.fuel_consumption <= 0.0:
+        if self.fuel_debit <= 0.0:
             return 0.0
-        return self.m_fuel / self.fuel_consumption
+        return self.m_fuel / self.fuel_debit
 
 
 def derivatives_rk_4(derivatives, x, y, h):

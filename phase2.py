@@ -49,9 +49,9 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
         etage2_actif = (not moteur_coupe) and (t_debut < t_fin_2)
         etage3_actif = (not moteur_coupe) and (t_debut >= t_fin_2) and (t_debut < t_fin_2 + t_fin_3)
 
-        fuel_b = max(0.0, booster.m_fuel - booster.fuel_consumption * min(t_debut, t_fin_b))
-        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_consumption * min(t_debut, t_fin_2))
-        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_consumption * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
+        fuel_b = max(0.0, booster.m_fuel - booster.fuel_debit * min(t_debut, t_fin_b))
+        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_debit * min(t_debut, t_fin_2))
+        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_debit * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
 
         masse_tot = soyuz.m_vide
         ca_tot = soyuz.C_a
@@ -73,13 +73,13 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
         if not moteur_coupe:
             if boosters_actifs:
                 poussee_tot += 4 * booster.poussee
-                debit_tot += 4 * booster.fuel_consumption
+                debit_tot += 4 * booster.fuel_debit
             if etage2_actif:
                 poussee_tot += etage2.poussee
-                debit_tot += etage2.fuel_consumption
+                debit_tot += etage2.fuel_debit
             if etage3_actif:
                 poussee_tot += etage3.poussee
-                debit_tot += etage3.fuel_consumption
+                debit_tot += etage3.fuel_debit
 
         def derivatives(t_local, etat):
             pos = etat[:3]
@@ -132,8 +132,10 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
         if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
+    # met sous forme np.array les listes liste_t, liste_y
     t_arr = np.array(liste_t)
     y_arr = np.array(liste_y)
+    
     pos_arr = y_arr[:, :3]
     vel_arr = y_arr[:, 3:]
 

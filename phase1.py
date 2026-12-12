@@ -37,11 +37,11 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         etage2_actif = (t_debut < t_fin_2)
         etage3_actif = (t_debut >= t_fin_2) and (t_debut < t_fin_2 + t_fin_3)
 
-        fuel_b = max(0.0, booster.m_fuel - booster.fuel_consumption * min(t_debut, t_fin_b))
-        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_consumption * min(t_debut, t_fin_2))
-        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_consumption * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
+        fuel_b = max(0.0, booster.m_fuel - booster.fuel_debit * min(t_debut, t_fin_b))
+        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_debit * min(t_debut, t_fin_2))
+        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_debit * max(0.0, min(t_debut - t_fin_2, t_fin_3)))
 
-        # Masse totale et coefficient C_A des elements encore attaches
+        # Masse totale et C_A des elements encore attaches
         masse_tot = module.m_vide
         ca_tot = module.C_a
 
@@ -63,13 +63,13 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         if t_debut < duree_poussee:
             if boosters_actifs:
                 poussee_tot += 4 * booster.poussee
-                debit_tot += 4 * booster.fuel_consumption
+                debit_tot += 4 * booster.fuel_debit
             if etage2_actif:
                 poussee_tot += etage2.poussee
-                debit_tot += etage2.fuel_consumption
+                debit_tot += etage2.fuel_debit
             if etage3_actif:
                 poussee_tot += etage3.poussee
-                debit_tot += etage3.fuel_consumption
+                debit_tot += etage3.fuel_debit
 
         def derivatives(t_local, etat):
             pos = etat[:3]
@@ -112,9 +112,10 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
         if t_fin > 5.0 and (np.linalg.norm(y_actuel[:3]) - R_0) < 0.0:
             break
 
-    # met sous forme array les listes liste_t, liste_y
+    # met sous forme np.array les listes liste_t, liste_y
     t_arr = np.array(liste_t)
     y_arr = np.array(liste_y)
+
     pos_arr = y_arr[:, :3]
     vel_arr = y_arr[:, 3:]
 
@@ -150,6 +151,6 @@ def trouver_duree_poussee_radiale(t_min=0.0, t_max=300.0, n_iter=25, dt=0.5):
 if __name__ == "__main__":
     duree_opt = trouver_duree_poussee_radiale()
     res = simuler_phase1(duree_poussee=duree_opt, dt=0.5)
-    print(f"[Phase 1] Duree de poussee radiale : {duree_opt:.2f} s")
-    print(f"[Phase 1] Apogee : {res['h_apogee']/1000:.2f} km a t = {res['t_apogee']:.1f} s")
-    print(f"[Phase 1] v_rad = {res['vr_apogee']:.2f} m/s | v_tang = {res['vt_apogee']:.2f} m/s")
+    print(f"Duree de poussee radiale : {duree_opt:.2f} s")
+    print(f"Apogee : {res["h_apogee"]/1000:.2f} [km] au temps t = {res["t_apogee"]:.1f} [s]")
+    print(f"A l'apogee : v_rad = {res["vr_apogee"]:.2f} [m/s] rt v_tang = {res["vt_apogee"]:.2f} [m/s]")

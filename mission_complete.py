@@ -104,9 +104,9 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
             etat_sep_etage2 = (t_curr, y_curr.copy())
 
         # Calcul des masses et C_A des etages encore attaches
-        fuel_b = max(0.0, booster.m_fuel - booster.fuel_consumption * min(t_curr, t_fin_b))
-        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_consumption * min(t_curr, t_fin_2))
-        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_consumption * max(0.0, min(t_curr - t_fin_2, t_fin_3)))
+        fuel_b = max(0.0, booster.m_fuel - booster.fuel_debit * min(t_curr, t_fin_b))
+        fuel_2 = max(0.0, etage2.m_fuel - etage2.fuel_debit * min(t_curr, t_fin_2))
+        fuel_3 = max(0.0, etage3.m_fuel - etage3.fuel_debit * max(0.0, min(t_curr - t_fin_2, t_fin_3)))
 
         masse_tot = soyuz.m_vide
         ca_tot = soyuz.C_a
