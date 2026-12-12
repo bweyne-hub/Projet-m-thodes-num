@@ -142,10 +142,10 @@ def lancer_animation_decollage(resultat):
         x_etage2[i] = np.dot(deplacement, direction_est) / 1000.0
         y_etage2[i] = (np.linalg.norm(pos_etage2[i]) - R_0) / 1000.0
 
-    # On anime uniquement les 1000 premieres secondes (decollage + retombee des etages)
+    # On anime uniquement les 700 premieres secondes (decollage + retombee des etages)
     limite_indices = 0
     for i in range(nombre_points):
-        if temps[i] <= 1000.0:
+        if temps[i] <= 700.0:
             limite_indices = i
 
     # Creation de la figure
@@ -201,8 +201,8 @@ def lancer_animation_decollage(resultat):
         return courbe_fusee, point_fusee, courbe_boosters, point_boosters, courbe_etage2, point_etage2, texte_info
 
     # On avance de 3 pas de temps par image pour que l'animation soit fluide
-    liste_images = range(0, limite_indices, 3)
-    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=True)
+    liste_images = range(0, limite_indices, 6)
+    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=False)
     plt.tight_layout()
     plt.show()
     return animation
@@ -253,7 +253,7 @@ def lancer_animation_orbite(resultat):
 
     # On avance de 25 pas de temps par image
     liste_images = range(0, len(temps), 25)
-    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=True)
+    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=False)
     plt.tight_layout()
     plt.show()
     return animation
