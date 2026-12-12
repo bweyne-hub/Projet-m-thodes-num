@@ -1,6 +1,6 @@
 """
 Base du code :
-- constantes physiques
+- constantes physiques -> on a nomme les constantes en MAJUSCULES pour ne pas confondre avec des variables par la suite
 - classes de base (Atmosphere, Etage)
 - implementation generale de Runge-Kutta d'ordre 4 
 - configuration de la fusee a l'etat initial
@@ -9,42 +9,42 @@ Base du code :
 import numpy as np
 
 
-kappa = 0.0034836177811575927  # [m**2/(K*s**2)]
-h_0 = 0.0                        # altitude initiale [m]
+KAPPA = 0.0034836177811575927  # [m**2/(K*s**2)]
+H_0 = 0.0                        # altitude initiale [m]
 T_0 = 288.15                     # temperature a la surface de la Terre [K]
-rho_0 = 1.225                    # densite de l'air au niveau de la mer [kg/m**3]
+RHO_0 = 1.225                    # densite de l'air au niveau de la mer [kg/m**3]
 R_0 = 6371000.0                  # rayon de la Terre [m]
-g = 9.80665                      # acceleration gravifique [m/s**2]
+PETIT_G = 9.80665                # acceleration gravifique [m/s**2]
 L_B = 0.0065                     # gradient thermique vertical [K/m]
-periode = 86164.0905         # duree d'un tour complet de la Terre [s]
-omega = 2 * np.pi / periode  # vitesse angulaire de la Terre [rad/s]
-GxM = g * (R_0 ** 2)       # donne par la formule de g = G*M/R_O**2 [m**3/s**2]
+PERIODE = 86164.0905         # duree d'un tour complet de la Terre [s]
+OMEGA = 2 * np.pi / PERIODE  # vitesse angulaire de la Terre [rad/s]
+GM = PETIT_G * (R_0 ** 2)       # donne par la formule de PETIT_G = G*M/R_O**2 [m**3/s**2]
 
 # Coordonnees de Kourou : 5°14'9.60" N, -52°46'30.00" W
 KOUROU_LAT_DEG = 5 + 14 / 60 + 9.6 / 3600
 KOUROU_LON_DEG = -(52 + 46 / 60 + 30 / 3600)
 KOUROU_LAT_RAD = np.deg2rad(KOUROU_LAT_DEG)
 KOUROU_LON_RAD = np.deg2rad(KOUROU_LON_DEG)
-OMEGA_EFF = omega * np.cos(KOUROU_LAT_RAD)
+OMEGA_EFF = OMEGA * np.cos(KOUROU_LAT_RAD)
 
 ALTITUDE_CIBLE = 400000.0              # altitude cible de l'orbite circulaire [m]
 R_CIBLE = R_0 + ALTITUDE_CIBLE        # rayon orbital cible [m]
-V_ORB_CIBLE = float(np.sqrt(GxM / R_CIBLE)) # vitesse minimale de mise en orbite [m/s]
+V_ORB_CIBLE = float(np.sqrt(GM / R_CIBLE)) # vitesse minimale de mise en orbite [m/s]
 
-OMEGA_VEC = np.array([0.0, 0.0, omega])
+OMEGA_VEC = np.array([0.0, 0.0, OMEGA])
 
 
 class Atmosphere:
     """
     Modele simplifie de densite de l'atmosphere terrestre :
     
-    rho(h) = rho_0 * (T_0 / (T_0 - L_B * h))**(1 - g * kappa / L_B).
+    rho(h) = RHO_0 * (T_0 / (T_0 - L_B * h))**(1 - PETIT_G * KAPPA / L_B).
     
     Limite : rho(h) = 0 lorsque T_0 - L_B * h <= 0 (vers ~44.3 km).
     """
 
     def __init__(self):
-        self.exp = 1.0 - (g * kappa) / L_B
+        self.exp = 1.0 - (PETIT_G * KAPPA) / L_B
         self.h_limit = T_0 / L_B
 
     def density(self, h):
@@ -54,7 +54,7 @@ class Atmosphere:
         denom = T_0 - L_B * h
         if denom <= 0.0:
             return 0.0
-        return float(rho_0 * ((T_0 / denom) ** self.exp))
+        return float(RHO_0 * ((T_0 / denom) ** self.exp))
 
 
 class Etage:
@@ -112,13 +112,13 @@ def etat_initial_kourou():
     Retourne le vecteur d'etat initial [x, y, z, vx, vy, vz] au pas de tir de Kourou
     dans le referentiel geocentrique inertiel.
     """
-    r = R_0 + h_0
+    r = R_0 + H_0
     x = r * np.cos(KOUROU_LAT_RAD) * np.cos(KOUROU_LON_RAD)
     y = r * np.cos(KOUROU_LAT_RAD) * np.sin(KOUROU_LON_RAD)
     z = r * np.sin(KOUROU_LAT_RAD)
     pos = np.array([x, y, z], dtype=float)
 
-    # Vitesse initiale a cause de la rotation de la Terre : v = omega x r
+    # Vitesse initiale a cause de la rotation de la Terre : v = OMEGA x r
     vel = np.cross(OMEGA_VEC, pos)
     return np.concatenate([pos, vel])
 

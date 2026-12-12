@@ -6,7 +6,7 @@ Simulation de la Phase 1 :
 """
 
 import numpy as np
-from initiation import R_0, g, GxM, ALTITUDE_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
+from initiation import R_0, PETIT_G, GM, ALTITUDE_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajustes=False):
     """
@@ -82,7 +82,7 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             m_t = max(module.m_vide, masse_tot - debit_tot * (t_local - t_debut))
 
             # acceleration due a la gravite
-            a_grav = -(GxM / (r ** 3)) * pos
+            a_grav = -(GM / (r ** 3)) * pos
 
             # acceleration due aux frottements de l'air
             v_air = np.cross(OMEGA_VEC, pos)

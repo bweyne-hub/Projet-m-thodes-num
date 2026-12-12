@@ -53,23 +53,23 @@ def afficher_graphiques_phase1(resultat_phase1, duree_poussee):
 
                 # 2. Graphique de la mission complete
 
-def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
+def afficher_graphiques_mission(res_sans_ob, res_avec_ob):
     # Conversion du temps en minutes et de l'altitude en kilometres
-    temps_sans = res_sans_obc["t"] / 60.0
-    alt_sans_km = res_sans_obc["h"] / 1000.0
+    temps_sans = res_sans_ob["t"] / 60.0
+    alt_sans_km = res_sans_ob["h"] / 1000.0
 
-    temps_avec = res_avec_obc["t"] / 60.0
-    alt_avec_km = res_avec_obc["h"] / 1000.0
-    v_tang = res_avec_obc["v_tang"]
-    v_rad = res_avec_obc["v_rad"]
-    acc_g = res_avec_obc["acc_g"]
+    temps_avec = res_avec_ob["t"] / 60.0
+    alt_avec_km = res_avec_ob["h"] / 1000.0
+    v_tang = res_avec_ob["v_tang"]
+    v_rad = res_avec_ob["v_rad"]
+    acc_g = res_avec_ob["acc_g"]
 
     plt.figure(figsize=(9, 9))
 
     # Graphique 1 : Comparaison de l'altitude avec et sans ordinateur de bord
     plt.subplot(3, 1, 1)
     plt.plot(temps_sans, alt_sans_km, "--", color="gray", label="Sans ordinateur de bord")
-    plt.plot(temps_avec, alt_avec_km, "-", color="blue", label="Avec ordinateur de bord (OBC)")
+    plt.plot(temps_avec, alt_avec_km, "-", color="blue", label="Avec ordinateur de bord (ob)")
     plt.axhline(400.0, color="red", linestyle=":", label="Orbite cible (400 km)")
     plt.ylabel("Altitude [km]")
     plt.title("Stabilite de l'orbite et acceleration subie par les cosmonautes")
@@ -283,12 +283,12 @@ if __name__ == "__main__":
 
     # 3. Mission complete avec parametres ajustes et ordinateur de bord 
     print("\n etape 3 : mission complete avec parametre ajustes")
-    resultat_sans_obc = simuler_mission_complete(
+    resultat_sans_ob = simuler_mission_complete(
         utiliser_parametres_ajustes=True,
         activer_ordinateur_bord=False,
         t_max=11500.0
     )
-    resultat_avec_obc = simuler_mission_complete(
+    resultat_avec_ob = simuler_mission_complete(
         utiliser_parametres_ajustes=True,
         activer_ordinateur_bord=True,
         t_max=11500.0
@@ -296,24 +296,24 @@ if __name__ == "__main__":
 
     # On calcule l'altitude minimale et maximale une fois en orbite (apres 600 s)
     # Note : on cree un filtre separe pour chaque simulation car elles n'ont pas forcement la meme duree
-    filtre_sans = resultat_sans_obc["t"] > 600.0
+    filtre_sans = resultat_sans_ob["t"] > 600.0
     if np.any(filtre_sans):
-        altitudes_orbite_sans = resultat_sans_obc["h"][filtre_sans] / 1000.0
+        altitudes_orbite_sans = resultat_sans_ob["h"][filtre_sans] / 1000.0
         print("Sans ordinateur de bord -> min :", round(np.min(altitudes_orbite_sans), 1), "km | max :", round(np.max(altitudes_orbite_sans), 1), "km")
     else:
         print("Sans ordinateur de bord -> la fusee est retombee avant 600 s")
 
-    filtre_avec = resultat_avec_obc["t"] > 600.0
+    filtre_avec = resultat_avec_ob["t"] > 600.0
     if np.any(filtre_avec):
-        altitudes_orbite_avec = resultat_avec_obc["h"][filtre_avec] / 1000.0
+        altitudes_orbite_avec = resultat_avec_ob["h"][filtre_avec] / 1000.0
         print("Avec ordinateur de bord -> min :", round(np.min(altitudes_orbite_avec), 1), "km | max :", round(np.max(altitudes_orbite_avec), 1), "km")
 
-    acc_max = np.max(resultat_avec_obc["acc_g"])
+    acc_max = np.max(resultat_avec_ob["acc_g"])
     print("Acceleration maximale ressentie par les cosmonautes :", round(acc_max, 2), "g")
 
-    afficher_graphiques_mission(resultat_sans_obc, resultat_avec_obc)
+    afficher_graphiques_mission(resultat_sans_ob, resultat_avec_ob)
 
     # 4. Lancement des deux animations 
     print("\n etape 4 : animations")
-    anim1 = lancer_animation_decollage(resultat_avec_obc)
-    anim2 = lancer_animation_orbite(resultat_avec_obc)
+    anim1 = lancer_animation_decollage(resultat_avec_ob)
+    anim2 = lancer_animation_orbite(resultat_avec_ob)

@@ -5,15 +5,17 @@ Simulation de la Phase 2 :
 """
 
 import numpy as np
-from initiation import R_0, GxM, V_ORB_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
+from initiation import R_0, GM, V_ORB_CIBLE, OMEGA_VEC, Atmosphere, rk_4, etat_initial_kourou, configurer_fusee
 
 
 def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utiliser_parametres_ajustes=True):
     """
-    Simule la mise en orbite avec "gravity turn" progressif :
+    Simule la mise en orbite avec "gravity turn" :
     - 0 <= t < t_turn       : poussee radiale (alpha = 0)
     - t_turn <= t < t_horiz : inclinaison progressive de 0 a pi/2
     - t >= t_horiz          : poussee tangentielle (alpha = pi/2)
+    
+    on a choisi des valeurs pour t_turn et t_horiz pour optimiser la tendance vers la bonne trajectoire. Detail dans le rapport
     """
     atm = Atmosphere()
     booster, etage2, etage3, soyuz = configurer_fusee(utiliser_parametres_ajustes)
@@ -42,7 +44,7 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
         vt_d = np.linalg.norm(vel_d - vr_d * e_r_d)
 
         # Coupure automatique des moteurs quand l'altitude et la vitesse orbitale sont atteintes
-        if h_d >= 400000.0 and vt_d >= np.sqrt(GxM / r_d):
+        if h_d >= 400000.0 and vt_d >= np.sqrt(GM / r_d):
             moteur_coupe = True
 
         boosters_actifs = (not moteur_coupe) and (t_debut < t_fin_b)
@@ -105,7 +107,7 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
             u_poussee = np.cos(alpha) * e_r + np.sin(alpha) * e_t
             m_t = max(soyuz.m_vide, masse_tot - debit_tot * (t_local - t_debut))
 
-            a_grav = -(GxM / (r ** 3)) * pos
+            a_grav = -(GM / (r ** 3)) * pos
 
             v_air = np.cross(OMEGA_VEC, pos)
             v_rel = vel - v_air
@@ -135,7 +137,7 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
     # met sous forme np.array les listes liste_t, liste_y
     t_arr = np.array(liste_t)
     y_arr = np.array(liste_y)
-    
+
     pos_arr = y_arr[:, :3]
     vel_arr = y_arr[:, 3:]
 
@@ -157,5 +159,5 @@ if __name__ == "__main__":
     resultat = simuler_phase2(utiliser_parametres_ajustes=True)
     masque_orb = resultat["t"] > 600.0
     if np.any(masque_orb):
-        print(f"Phase 2 : Altitude min / max : {np.min(resultat['h'][masque_orb])/1000:.1f} km / {np.max(resultat['h'][masque_orb])/1000:.1f} km")
-        print(f"Phase 2 : Vitesse tangentielle moyenne : {np.mean(resultat['v_tang'][masque_orb]):.1f} m/s (cible : {V_ORB_CIBLE:.1f} m/s)")
+        print(f"Altitudes min / max : {np.min(resultat["h"][masque_orb])/1000:.1f} [km] / {np.max(resultat["h"][masque_orb])/1000:.1f} [km]")
+        print(f"Vitesse tangentielle moyenne : {np.mean(resultat["v_tang"][masque_orb]):.1f} [m/s] (cible : {V_ORB_CIBLE:.1f} [m/s])")
