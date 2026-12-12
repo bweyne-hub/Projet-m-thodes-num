@@ -1,5 +1,5 @@
 """
-Fichier principal tres simple pour lancer les simulations et afficher :
+Fichier principal pour lancer les simulations et afficher :
 1. Les graphiques de la Phase 1 (tir radial)
 2. Les graphiques de la mission complete (altitude, vitesse, acceleration en g)
 3. L'animation 1 : le decollage et la chute des etages depuis Kourou
@@ -16,9 +16,9 @@ from phase1 import simuler_phase1, trouver_duree_poussee_radiale
 from mission_complete import simuler_mission_complete
 
 
-# ==============================================================================
-# PARTIE 1 : AFFICHER LES GRAPHIQUES DE LA PHASE 1 (TIR RADIAL)
-# ==============================================================================
+
+                # 1. Graphique de la phase 1 (tir radial)
+
 def afficher_graphiques_phase1(resultat_phase1, duree_poussee):
     # On recupere les listes de donnees depuis le dictionnaire
     temps = resultat_phase1["t"]
@@ -29,7 +29,7 @@ def afficher_graphiques_phase1(resultat_phase1, duree_poussee):
     # On cree une fenetre avec 2 graphiques l'un au-dessus de l'autre
     plt.figure(figsize=(8, 6))
 
-    # --- Graphique du haut : Altitude ---
+    # Graphique du haut : Altitude
     plt.subplot(2, 1, 1)
     plt.plot(temps, altitude_km, color="blue", label="Altitude de la fusee")
     plt.axhline(400.0, color="red", linestyle="--", label="Altitude cible (400 km)")
@@ -38,7 +38,7 @@ def afficher_graphiques_phase1(resultat_phase1, duree_poussee):
     plt.legend()
     plt.grid(True)
 
-    # --- Graphique du bas : Vitesses ---
+    # Graphique du bas : Vitesses
     plt.subplot(2, 1, 2)
     plt.plot(temps, vitesse_radiale, color="green", label="Vitesse radiale (dr/dt)")
     plt.plot(temps, vitesse_tangentielle, color="purple", label="Vitesse tangentielle")
@@ -51,9 +51,8 @@ def afficher_graphiques_phase1(resultat_phase1, duree_poussee):
     plt.show()
 
 
-# ==============================================================================
-# PARTIE 2 : AFFICHER LES GRAPHIQUES DE LA MISSION COMPLETE
-# ==============================================================================
+                # 2. Graphique de la mission complete
+
 def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
     # Conversion du temps en minutes et de l'altitude en kilometres
     temps_sans = res_sans_obc["t"] / 60.0
@@ -67,7 +66,7 @@ def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
 
     plt.figure(figsize=(9, 9))
 
-    # --- Graphique 1 : Comparaison de l'altitude avec et sans ordinateur de bord ---
+    # Graphique 1 : Comparaison de l'altitude avec et sans ordinateur de bord
     plt.subplot(3, 1, 1)
     plt.plot(temps_sans, alt_sans_km, "--", color="gray", label="Sans ordinateur de bord")
     plt.plot(temps_avec, alt_avec_km, "-", color="blue", label="Avec ordinateur de bord (OBC)")
@@ -77,7 +76,7 @@ def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
     plt.legend()
     plt.grid(True)
 
-    # --- Graphique 2 : Vitesse tangentielle et vitesse radiale ---
+    # Graphique 2 : Vitesse tangentielle et vitesse radiale
     plt.subplot(3, 1, 2)
     plt.plot(temps_avec, v_tang, color="green", label="Vitesse tangentielle")
     plt.plot(temps_avec, v_rad, color="purple", label="Vitesse radiale")
@@ -86,7 +85,7 @@ def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
     plt.legend()
     plt.grid(True)
 
-    # --- Graphique 3 : Acceleration ressentie par les cosmonautes (en g) ---
+    # Graphique 3 : Acceleration ressentie par les cosmonautes (en g) 
     plt.subplot(3, 1, 3)
     plt.plot(temps_avec, acc_g, color="orange", label="Acceleration ressentie [g]")
     plt.xlabel("Temps de vol [minutes]")
@@ -98,9 +97,9 @@ def afficher_graphiques_mission(res_sans_obc, res_avec_obc):
     plt.show()
 
 
-# ==============================================================================
-# PARTIE 3 : ANIMATION 1 (DECOLLAGE ET CHUTE DES ETAGES)
-# ==============================================================================
+
+                # 3. Prémiere animation (decolage et chut des etages)
+
 def lancer_animation_decollage(resultat):
     temps = resultat["t"]
     positions = resultat["y"][:, :3]  # Colonnes x, y, z de la fusee
@@ -209,9 +208,9 @@ def lancer_animation_decollage(resultat):
     return animation
 
 
-# ==============================================================================
-# PARTIE 4 : ANIMATION 2 (TRAJECTOIRE AUTOUR DE LA TERRE)
-# ==============================================================================
+
+                # 4. Deuxieme animation 2 (trajectoire autour de la Terre)
+
 def lancer_animation_orbite(resultat):
     temps = resultat["t"]
     x_km = resultat["y"][:, 0] / 1000.0
@@ -260,12 +259,11 @@ def lancer_animation_orbite(resultat):
     return animation
 
 
-# ==============================================================================
-# PARTIE 5 : PROGRAMME PRINCIPAL (LANCEMENT DE TOUT LE PROJET)
-# ==============================================================================
+                # 5. Programme principal (lancement du projet complet)
+
 if __name__ == "__main__":
-    # --- 1. Lancement de la Phase 1 (tir purement radial) ---
-    print("--- ETAPE 1 : PHASE 1 (TIR RADIAL) ---")
+    # 1. Lancement de la Phase 1 (tir purement radial) 
+    print(" etape 1 : phase 1 (tir radial)")
     duree_optimale = trouver_duree_poussee_radiale()
     resultat_p1 = simuler_phase1(duree_poussee=duree_optimale, dt=0.5)
 
@@ -273,8 +271,8 @@ if __name__ == "__main__":
     print("Altitude maximale atteinte :", round(resultat_p1["h_apogee"] / 1000.0, 2), "km")
     afficher_graphiques_phase1(resultat_p1, duree_optimale)
 
-    # --- 2. Test avec les parametres initiaux de l'enonce ---
-    print("\n--- ETAPE 2 : TEST AVEC LES PARAMETRES INITIAUX ---")
+    # 2. Test avec les parametres initiaux de l'enonce 
+    print("\n etape 2 : test avec les parametres initiaux")
     resultat_initial = simuler_mission_complete(
         utiliser_parametres_ajustes=False,
         activer_ordinateur_bord=False,
@@ -283,8 +281,8 @@ if __name__ == "__main__":
     alt_max_init = np.max(resultat_initial["h"]) / 1000.0
     print("Avec les parametres initiaux, altitude max :", round(alt_max_init, 1), "km (la fusee retombe)")
 
-    # --- 3. Mission complete avec parametres ajustes et ordinateur de bord ---
-    print("\n--- ETAPE 3 : MISSION COMPLETE AVEC PARAMETRES AJUSTES ---")
+    # 3. Mission complete avec parametres ajustes et ordinateur de bord 
+    print("\n etape 3 : mission complete avec parametre ajustes")
     resultat_sans_obc = simuler_mission_complete(
         utiliser_parametres_ajustes=True,
         activer_ordinateur_bord=False,
@@ -315,7 +313,7 @@ if __name__ == "__main__":
 
     afficher_graphiques_mission(resultat_sans_obc, resultat_avec_obc)
 
-    # --- 4. Lancement des deux animations ---
-    print("\n--- ETAPE 4 : ANIMATIONS ---")
+    # 4. Lancement des deux animations 
+    print("\n etape 4 : animations")
     anim1 = lancer_animation_decollage(resultat_avec_obc)
     anim2 = lancer_animation_orbite(resultat_avec_obc)
