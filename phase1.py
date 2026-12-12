@@ -24,8 +24,8 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
     # Decoupage aux instants d'allumage, separation et coupure
     instants = sorted(list(set([0.0, t_max] + [t for t in [duree_poussee, t_fin_b, t_fin_2, t_fin_2 + t_fin_3] if 0.0 < t < t_max])))
 
-    t_all = []
-    y_all = []                          # regroupe tous les vecteurs etat de la fusee
+    t_all = []                          # vecteur contenant tous les instants t
+    y_all = []                          # vecteur contenant tous les vecteurs etat de la fusee
     y_actuel = etat_initial_kourou()    # vecteur etat actuel de la fusee (au debut = etat_initial_kourou)
 
     for i in range(len(instants) - 1):

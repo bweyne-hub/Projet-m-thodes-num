@@ -42,7 +42,7 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
         vt_d = np.linalg.norm(vel_d - vr_d * e_r_d)
 
         # Coupure automatique des moteurs quand l'altitude et la vitesse orbitale sont atteintes
-        if h_d >= 380000.0 and vt_d >= np.sqrt(GxM / r_d):
+        if h_d >= 400000.0 and vt_d >= np.sqrt(GxM / r_d):
             moteur_coupe = True
 
         boosters_actifs = (not moteur_coupe) and (t_debut < t_fin_b)

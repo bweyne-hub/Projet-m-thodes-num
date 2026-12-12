@@ -146,10 +146,10 @@ def lancer_animation_decollage(resultat):
         x_etage2[i] = np.dot(deplacement, direction_est) / 1000.0
         y_etage2[i] = (np.linalg.norm(pos_etage2[i]) - R_0) / 1000.0
 
-    # On anime uniquement les 700 premieres secondes (decollage + retombee des etages)
+    # On anime uniquement les 1000 premieres secondes (decollage + retombee des etages)
     limite_indices = 0
     for i in range(nombre_points):
-        if temps[i] <= 700.0:
+        if temps[i] <= 1000.0:
             limite_indices = i
 
     # Creation de la figure
