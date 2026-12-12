@@ -133,7 +133,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
         ob_en_marche = 0.0
 
         if not moteur_principal_coupe:
-            # --- PHASE D'ASCENSION ---
+            # Phase d'assension
             poussee_tot = 0.0
             if t_curr < t_fin_b:
                 poussee_tot += 4 * booster.poussee
@@ -153,7 +153,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
             poussee_vec = poussee_tot * u_poussee
 
         elif activer_ordinateur_bord and h > 150000.0:
-            # --- ORDINATEUR DE BORD EN ORBITE ---
+            # Ordinateur de bord en orbite
             erreur_r = r - R_TARGET
             erreur_vt = v_tang - V_ORB_TARGET
 
