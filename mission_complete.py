@@ -1,7 +1,7 @@
 """
-Simulation complete du lancement :
-1. Ascension avec gravity turn et separation des etages
-2. Calcul de la trajectoire de retombee des etages detaches (debris)
+Simulation complete :
+1. Ascension avec "gravity turn" et separation des etages
+2. Calcul de la trajectoire de retombee des etages detaches
 3. Ordinateur de bord pour stabiliser l'orbite circulaire autour de 400 km
 4. Calcul de l'acceleration subie par les cosmonautes [g]
 """
@@ -176,7 +176,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
         v_rel = vel - v_air
         rho = atm.density(h)
         f_aero = -0.5 * rho * ca_tot * np.linalg.norm(v_rel) * v_rel
-        acc_cosmo_g = np.linalg.norm(poussee_vec + f_aero) / (masse_tot * PETIT_G)
+        a_ressentie = np.linalg.norm(poussee_vec + f_aero) / (masse_tot * PETIT_G)
 
         # Sauvegarde
         liste_t.append(t_actuel)
@@ -184,7 +184,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
         liste_h.append(h)
         liste_v_rad.append(v_rad)
         liste_v_tang.append(v_tang)
-        liste_acc_g.append(acc_cosmo_g)
+        liste_acc_g.append(a_ressentie)
         liste_ob_actif.append(ob_en_marche)
 
         if t_actuel > 10.0 and h < 0.0:
@@ -225,19 +225,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
             etat_sep_etage2[0], etat_sep_etage2[1], etage2.m_vide, etage2.C_a, dt=2.0
         )
 
-    return {
-        "t": np.array(liste_t),
-        "y": np.array(liste_y),
-        "h": np.array(liste_h),
-        "v_rad": np.array(liste_v_rad),
-        "v_tang": np.array(liste_v_tang),
-        "acc_g": np.array(liste_acc_g),
-        "ob_actif": np.array(liste_ob_actif),
-        "t_sep_b": t_fin_b,
-        "t_sep_2": t_fin_2,
-        "chute_boosters": chute_boosters,
-        "chute_etage2": chute_etage2,
-    }
+    return {"t": np.array(liste_t), "y": np.array(liste_y), "h": np.array(liste_h), "v_rad": np.array(liste_v_rad), "v_tang": np.array(liste_v_tang), "acc_g": np.array(liste_acc_g), "ob_actif": np.array(liste_ob_actif), "t_sep_b": t_fin_b, "t_sep_2": t_fin_2, "chute_boosters": chute_boosters, "chute_etage2": chute_etage2}
 
 
 if __name__ == "__main__":
