@@ -162,7 +162,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
                 Kv = 3.0e-2         # ponderation de la correction liee a erreur_vt (on cherche a atteindre v_tang ~ V_ORB_CIBLE)
 
                 a_corr_r = -Kp * erreur_r - Kd * v_rad  # acceleration radiale de correction proposee par l'ob
-                a_corr_t = -Kv * erreur_vt          # acceleration tangentielle proposee par l'ob
+                a_corr_t = -Kv * erreur_vt              # acceleration tangentielle proposee par l'ob
 
                 f_corr = masse_tot * (a_corr_r * e_r + a_corr_t * e_t) # poussee de correction proposee par l'ob
                 norme_f = np.linalg.norm(f_corr)
