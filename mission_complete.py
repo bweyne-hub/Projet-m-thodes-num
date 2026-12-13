@@ -35,7 +35,7 @@ def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=150
 
         return np.concatenate([vel, a_grav + a_aero])
 
-    t_valeurs = [t_sep]   # liste contenant toutes les valeurs de temps apres la separation
+    t_valeurs = [t_sep]            # liste contenant toutes les valeurs de temps apres la separation
     y_valeurs = [etat_sep.copy()]  # liste contenant tous les vecteurs etat du debris apres la separation
     t_actuel = t_sep
     y_actuel = etat_sep.copy()
@@ -72,8 +72,8 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
     y_actuel = etat_initial_kourou()
 
     moteur_principal_coupe = False # on coupera le moteur principal lorqu'on aura atteint ALTITUDE_CIBLE et V_ORB_CIBLE
-    etat_sep_boosters = None # determine si les boosters ont ete largues
-    etat_sep_etage2 = None      # determine si l'etage 2 a ete largue
+    etat_sep_boosters = None       # determine si les boosters ont ete largues
+    etat_sep_etage2 = None         # determine si l'etage 2 a ete largue
 
     liste_t = []
     liste_y = []
@@ -209,7 +209,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
             a_p = poussee_vec / masse_tot
             return np.concatenate([v, a_g + a_a + a_p])
 
-        _, Y_step = rk_4(derivatives_pas, t_actuel, y_actuel, t_actuel + dt, dt)
+        _, Y_step = rk_4(derivatives_pas, t_actuel, y_actuel, t_actuel + dt, dt) # qu'est ce que c'est que "_" ?
         y_actuel = Y_step[-1]
         t_actuel += dt
 
