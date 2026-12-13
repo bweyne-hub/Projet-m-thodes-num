@@ -229,6 +229,9 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
 
 
 if __name__ == "__main__":
+    """ 
+    Affiche l'altidue minimum sur l'altitude maximum en orbite et les g ressentis par les cosmonautes
+    """
     res = simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=True)
     masque_orb = res["t"] > 600.0
     print(f"Altitudes min / max en orbite : {np.min(res["h"][masque_orb])/1000:.1f} [km] / {np.max(res["h"][masque_orb])/1000:.1f} [km]")
