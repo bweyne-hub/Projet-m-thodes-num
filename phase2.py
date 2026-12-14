@@ -114,12 +114,12 @@ def simuler_phase2(t_turn=6.0612, t_horiz=268.6818, dt=0.5, t_max=5600.0, utilis
             v_rel_norm = np.linalg.norm(v_rel)
             rho = atm.density(h)
             if rho > 0.0 and v_rel_norm > 0.0:
-                a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
+                a_frot = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
             else:
-                a_aero = np.zeros(3)
+                a_frot = np.zeros(3)
 
             a_poussee = (poussee_tot / m_t) * u_poussee
-            return np.concatenate([vel, a_grav + a_aero + a_poussee])
+            return np.concatenate([vel, a_grav + a_frot + a_poussee])
 
         X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt)
 

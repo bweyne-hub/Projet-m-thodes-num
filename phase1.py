@@ -90,14 +90,14 @@ def simuler_phase1(duree_poussee, dt=0.5, t_max=900.0, utiliser_parametres_ajust
             v_rel_norm = np.linalg.norm(v_rel)
             rho = atm.density(h)
             if rho > 0.0 and v_rel_norm > 0.0:
-                a_aero = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
+                a_frot = -0.5 * rho * ca_tot * v_rel_norm * v_rel / m_t
             else:
-                a_aero = np.zeros(3)
+                a_frot = np.zeros(3)
 
             # acceleration due a la poussee (radiale)
             a_poussee = (poussee_tot / m_t) * e_r
 
-            return np.concatenate([vel, a_grav + a_aero + a_poussee])
+            return np.concatenate([vel, a_grav + a_frot + a_poussee])
 
         X_seg, Y_seg = rk_4(derivatives, t_debut, y_actuel, t_fin, dt) # ici, X = temps, Y = vecteur etat
 

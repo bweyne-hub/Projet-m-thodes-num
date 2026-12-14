@@ -29,11 +29,11 @@ def simuler_chute_etage(t_sep, etat_sep, masse_vide, ca_etage, dt=2.0, t_max=150
         v_rel_norm = np.linalg.norm(v_rel)
         rho = atm.density(h)
         if rho > 0.0 and v_rel_norm > 0.0:
-            a_aero = -0.5 * rho * ca_etage * v_rel_norm * v_rel / masse_vide
+            a_frot = -0.5 * rho * ca_etage * v_rel_norm * v_rel / masse_vide
         else:
-            a_aero = np.zeros(3)
+            a_frot = np.zeros(3)
 
-        return np.concatenate([vel, a_grav + a_aero])
+        return np.concatenate([vel, a_grav + a_frot])
 
     t_valeurs = [t_sep]            # liste contenant toutes les valeurs de temps apres la separation
     y_valeurs = [etat_sep.copy()]  # liste contenant tous les vecteurs etat du debris apres la separation
@@ -175,8 +175,8 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
         v_air = np.cross(OMEGA_VEC, pos)
         v_rel = vel - v_air
         rho = atm.density(h)
-        f_aero = -0.5 * rho * ca_tot * np.linalg.norm(v_rel) * v_rel
-        a_ressentie = np.linalg.norm(poussee_vec + f_aero) / (masse_tot * PETIT_G)
+        f_frot = -0.5 * rho * ca_tot * np.linalg.norm(v_rel) * v_rel
+        a_ressentie = np.linalg.norm(poussee_vec + f_frot) / (masse_tot * PETIT_G)
 
         # Sauvegarde
         liste_t.append(t_actuel)
@@ -230,7 +230,7 @@ def simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateu
 
 if __name__ == "__main__":
     """ 
-    Affiche l'altitude minimum sur l'altitude maximum en orbite et les g ressentis par les cosmonautes
+    Affiche l'altitude minimum / l'altitude maximum en orbite et l'acceleration ressentie [g] par les cosmonautes
     """
     res = simuler_mission_complete(utiliser_parametres_ajustes=True, activer_ordinateur_bord=True)
     masque_orb = res["t"] > 600.0

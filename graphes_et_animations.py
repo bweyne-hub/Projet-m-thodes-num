@@ -253,7 +253,7 @@ def lancer_animation_orbite(resultat):
 
     # On avance de 25 pas de temps par image
     liste_images = range(0, len(temps), 25)
-    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=False)
+    animation = FuncAnimation(fig, image_suivante, frames=liste_images, interval=30, blit=True)
     plt.tight_layout()
     plt.show()
     return animation
