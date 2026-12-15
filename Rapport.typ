@@ -1,5 +1,4 @@
 #set page(paper: "a4", margin: (x: 1.8cm, y: 1.8cm))
-#set text(font: "Linux Libertine", size: 10.5pt, lang: "fr")
 #set par(justify: true, leading: 0.65em)
 #set heading(numbering: none)
 
@@ -98,6 +97,8 @@ Le code sera découpé en cinq parties prenant la structure suivante :
   - Les graphiques de la mission complète : altitude, vitesse de la fusée et accélération ressentie par les cosmonautes en fonction du temps.
   - Une première animation fixe par rapport à la Terre dans le plan altitude / distance vers l'Est par rapport à Kourou.
   - Une deuxième animation de la trajectoire de la fusée autour de la Terre
+
+  De plus, dans le terminal, ce code affichera les valeurs numériques pour la phase 1, la mission complète sans paramètres ajustés et la mission complète avec ou sans ordinateur de bord.
 
 == 4. Discussion des résultats
 
