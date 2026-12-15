@@ -3,50 +3,27 @@
 ## 1. Introduction de la problématique
 
 Le but de ce projet est de simuler la mise en orbite à une altitude $h_{cible} = 400 [km]$ d'une fusée composée de trois étages (basée sur la structure d'une fusée Soyouz).
-
 Pour ce faire, nous devrons implémenter un modèle physique prenant en compte les forces de gravité, de frottements de l'air, de poussée des moteurs, la rotation de la Terre et la masse variable de la fusée.
 
 ## 2. Modèles utilisés
 
-Nous nous placerons, pour l'ensemble de la résolution du système, dans un référentiel inertiel géocentrique $ (O, \vec{e}_x, \vec{e}_y, \vec{e}_z) $. Le mouvement de la fusée dans ce référentiel est donné par la seconde loi de Newton :
+Nous nous placerons, pour l'ensemble de la résolution du système, dans un référentiel inertiel géocentrique $ (O, \vec{e}_x, \vec{e}_y, \vec{e}_z) $. Le mouvement de la fusée dans ce référentiel est donné par 
+$$ m(t)\frac{d^2\vec{r}}{dt^2} = \vec{F}_{grav}(\vec{r}) + \vec{F}_{frot}(\vec{r}, \vec{v}) + \vec{F}_{poussée}(t), $$
+où 
 
-$$ m(t)\frac{d^2\vec{r}}{dt^2} = \vec{F}_{grav}(\vec{r}) + \vec{F}_{frot}(\vec{r}, \vec{v}) + \vec{F}_{poussée}(t) $$
+- $\vec{r}$ et $\vec{v}$ sont respectivement les vecteurs position et vitesse de la fusée.
 
-(où $\vec{r}$ et $\vec{v}$ sont respectivement les vecteurs position et vitesse de la fusée).
+- $ \vec{F}_{poussée}(t) = P_{tot}(t) \vec{u}_{poussée}(t) $ est la poussée de la fusée au temps t, avec $P_{tot}(t)$ la somme des poussées des moteurs restant et $ \vec{u}_{poussée}(t) $ un vecteur unitaire indicant l'orientation dde cette force.
 
-- La poussée de chaque moteur sera considérée comme constante, mais la poussée totale varie en fonction du temps. On écrira donc : 
-$$ \vec{F}_{poussée}(t) = P_{tot}(t)\,\vec{u}_{poussée}(t) $$
-où $ \vec{u}_{poussée}(t) $ est un vecteur unitaire indicant l'orientation de la poussée des moteurs.
+- $ \vec{F}_{grav}(\vec{r}) = -\dfrac{GM_{Terre} m(t)}{r^3}\vec{r}, $ avec $ r = \Vert{}\vec{r}\Vert{}. $
 
-- Nous approximerons la Terre comme une sphère, ainsi : 
+- $ \vec{F}_{frot} = -\frac{\rho C_A \Vert{}\vec{v_{rel}}\Vert{}}{2} \vec{v_{rel}}$ donne les forces de frottement de l'air pour un étage, où 
 
-$$ \vec{F}_{grav}(\vec{r}) = -\dfrac{GM_{Terre} m(t)}{r^3}\vec{r} $$
-(avec $ r = \Vert{}\vec{r}\Vert{} $).
+    - $\vec{v_{rel}} = \vec{v} - \vec{\omega} \times \vec{r}$ est la vitesse de l'étage relative à l'air,
 
-- La rotation de la Terre est donnée par sa vitesse angulaire : $ \omega = \frac{2 \pi}{T_{rotation}} = 7,292115.10^{−5} [rad/s] $
-Nous écrirons le vecteur de vitesse angulaire :
+    - $ \rho(h) = \rho(h_0) (\frac{T_0}{T_0 - L_B(h-h_0)})^{1 -g\kappa/L_B} $ est le modèle simpifié de l'atmosphère,
 
-$$ \vec{\omega} = (0,0,\omega) $$
-
-- Nous travaillerons avec un modèle atmosphérique simplifié donné par :
-
-$$ \rho(h) = \rho(h_0) (\frac{T_0}{T_0 - L_B(h-h_0)})^{1 -g\kappa/L_B} $$
-
-- Les forces de frottements de l'air pour un étage de la fusée sont données par 
-
-$$ \vec{F}_{frot} = -\frac{\rho C_A \Vert{}\vec{v_{rel}}\Vert{}}{2} \vec{v_{rel}}$$
-
-Comme l'air est entrainé par la rotation de la Terre : 
-
-$$ \vec{v}_{air} = \vec{omega} \times \vec{r} $$
-
-Donc la vitesse de l'étage relative à l'air est $\vec{v_{rel}} = \vec{v} - \vec{v_{air}}$
-
-Ainsi, pour l'ensemble de la fusée, on a 
-
-
-
-$$ \vec{F}_{frot, tot} = \Sigma_i \vec{F}_{frot, i} $$
+    - La rotation de la Terre est donnée par sa vitesse angulaire : $ \omega = \frac{2 \pi}{T_{rotation}} = 7,292115.10^{−5} [rad/s], $ donc $ \vec{\omega} = (0,0,\omega). $
 
 ## 3. Résolution numérique
 
@@ -56,9 +33,7 @@ Le code sera découpé en cinq parties prenant la structure suivante :
 
 A. Initiation 
 
-Ce fichier fixera toutes les constantes physiques, les coordonnées de lancement de la fusée (Kourou) et les classes essentielles pour le modèle. 
-
-Nous implémenterons aussi dans cette partie les fonctions utiles pour RK4 (tirées du cours sur les méthodes numériques) et une fonction de configuration de la fusée permettant de choisir les paramètres en prenant ceux de la feuille de consignes ou des paramètres ajustés afin de réussir la mise en orbite.
+Ce fichier fixera toutes les constantes physiques, les coordonnées de lancement de la fusée (Kourou) et les classes essentielles pour le modèle. Nous implémenterons aussi dans cette partie les fonctions utiles pour RK4 (tirées du cours sur les méthodes numériques) et une fonction de configuration de la fusée permettant de choisir les paramètres en prenant ceux de la feuille de consignes ou des paramètres ajustés afin de réussir la mise en orbite.
 
 B. Phase 1
 
@@ -74,14 +49,11 @@ Avec $ t_{turn} = 6.0612 [s] $ et $ t_{horiz} = 268.6818 [s] $ les instants où 
 
 D. Mission complète
 
-Dans ce code, nous reprendrons la phase 2 en ajoutant le calcul de la trajectoire de retombée des etages detachés.
-
-De plus, nous implémenterons un ordinateur de bord pour stabiliser l'orbite circulaire autour de 400 [km] et nous calculerons l'acceleration subie par les cosmonautes [g].
+Dans ce code, nous reprendrons la phase 2 en ajoutant le calcul de la trajectoire de retombée des etages detachés. De plus, nous implémenterons un ordinateur de bord pour stabiliser l'orbite circulaire autour de 400 [km] et nous calculerons l'acceleration subie par les cosmonautes [g].
 
 Pour l'ordinateur de bord, nous utiliserons un système de régulateur PID (Proportionnel, Intégral, Dérivé) qui se traduira dans notre cas par les équations :
 
-$$ \vec{a}_{corr, radiale} = -K_p \vec{\epsilon}_{\vec{r}}(t) - K_d \frac{d}{dt} \vec{\epsilon}_{\vec{r}}(t) $$
-$$ \vec{a}_{corr, tangentielle} = -K_v \vec{\epsilon}_{\vec{v}_{t}}(t) $$
+$$ \vec{a}_{corr, radiale} = -K_p \vec{\epsilon}_{\vec{r}}(t) - K_d \frac{d}{dt} \vec{\epsilon}_{\vec{r}}(t), \vec{a}_{corr, tangentielle} = -K_v \vec{\epsilon}_{\vec{v}_{t}}(t) $$
 
 où 
 - $ \vec{\epsilon}_{\vec{r}}(t) = \vec{r} - \vec{r}_{cible} $ est l'erreur sur le rayon ;
@@ -94,14 +66,8 @@ où
 
 - $K_v$ est le gain proportionnel pour $\epsilon_{v_t}.$
 
-Les signes (-) viennent du fait que les corrections vont à l'encontre des fonctions d'erreurs.
-
-La fonction de correction finale est la poussée $\vec{F}_{corr}$ donnée par :
-
-$$ \vec{F}_{corr} = m_{tot} (\vec{a}_{corr, radiale} + \vec{a}_{corr, tangentielle}) $$
-
+La fonction de correction finale est la poussée $\vec{F}_{corr}$ donnée par $ \vec{F}_{corr} = m_{tot} (\vec{a}_{corr, radiale} + \vec{a}_{corr, tangentielle}). $
 Pour plus de réalisme, nous poserons une limite à la norme de $\vec{F}_{corr}$ à $20 000 [N].$
-
 
 E. Graphes et animations 
 
@@ -126,9 +92,7 @@ Comme on pouvait s'y attendre, la fusée retombe car les paramètres proposés d
 ### 4.3. Mission complète avec les paramètres ajustés et avec/sans ordinateur de bord
 
 Dans le code des graphes et animations, le résultat de "etape 3" nous donne :
-
 - Sans ordinateur de bord -> alt min : 181.6 km | alt max : 810.3 km ;
-
 - Avec ordinateur de bord -> alt min : 399.9 km | alt max : 479.0 km ;
 
 pour les altitudes après la première fois que la fusée ait atteint $h_{cible}.$ 
@@ -146,9 +110,8 @@ On remarque que dans les deux animations, la fusée semble démarrer avec une vi
 
 ## 5. Contribution individuelle des membres du groupe
 
-Baptiste Weynants : Structure principale du code et écriture du rapport.
-
-Ionel Devaux : Indisposé à travailler pendant une partie de la période consacrée au projet (maladie). Correction de la documentation du code et écriture du rapport.
+- Baptiste Weynants : Structure principale du code et écriture du rapport.
+- Ionel Devaux : Indisposé à travailler pendant une partie de la période consacrée au projet (maladie). Correction de la documentation du code et écriture du rapport.
 
 ## 6. Descritption de l'utilisation des outils d'IA
 
