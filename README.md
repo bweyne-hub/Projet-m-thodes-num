@@ -3,6 +3,7 @@
 Quelques explications sur le lancement du code :
 
 - Extraire tous les fichiers du fichier compressé ZIP
-- Ouvrir les fichiers pythons dans votre application dédiée
-- Le code graphes_et_animations.py est le plus intéressant pour les résultats finaux du projet.
-    Pour le lancer, selectionner l
+- Importer les bibliothèques python requises si elles ne sont pas déjà installées : pip install -r requirement.txt
+- Pour chaque fichier code (initiation.py , phase1.py , phase2.py , mission_complete.py , graphes_et_animations.py), vous pouvez le lancer dans votre terminal.
+    Le contenu de chaque fichier code est décrit dans rapport.typ (ou la version pdf)
+    Le code principal si vous souhaitez directement obtenir les résultats finaux est graphes_et_animations.py
