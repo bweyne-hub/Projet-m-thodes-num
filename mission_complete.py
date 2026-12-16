@@ -2,7 +2,7 @@
 Simulation complete :
 1. Ascension avec "gravity turn" et separation des etages
 2. Calcul de la trajectoire de retombee des etages detaches
-3. Ordinateur de bord pour stabiliser l'orbite circulaire autour de 400 km
+3. Ordinateur de bord pour stabiliser l'orbite autour de 400 km
 4. Calcul de l'acceleration subie par les cosmonautes [g]
 """
 

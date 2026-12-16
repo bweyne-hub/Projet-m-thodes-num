@@ -68,7 +68,7 @@ Le code sera découpé en cinq parties prenant la structure suivante :
 
 + *mission_complete.py*
 
-  Dans ce code, nous reprendrons la phase 2 en ajoutant le calcul de la trajectoire de retombée des etages detachés. De plus, nous implémenterons un ordinateur de bord pour stabiliser l'orbite circulaire autour de $400 " [km]"$ et nous calculerons l'acceleration subie par les cosmonautes $[g]$.
+  Dans ce code, nous reprendrons la phase 2 en ajoutant le calcul de la trajectoire de retombée des etages detachés. De plus, nous implémenterons un ordinateur de bord pour stabiliser l'orbite autour de $400 " [km]"$ et nous calculerons l'acceleration subie par les cosmonautes $[g]$.
 
   Pour l'ordinateur de bord, nous utiliserons un système de régulateur PID (Proportionnel, Intégral, Dérivé) qui se traduira dans notre cas par les équations :
 
