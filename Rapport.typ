@@ -34,7 +34,7 @@ où
 
 - $arrow(F)_"poussée" (t) = P_"tot" (t) arrow(u)_"poussée" (t)$ est la poussée de la fusée au temps $t$, avec $P_"tot" (t)$ la somme des poussées des moteurs restant et $arrow(u)_"poussée" (t)$ un vecteur unitaire indicant l'orientation de cette force.
 
-- $arrow(F)_"grav" (arrow(r)) = - (G M_"Terre" m(t)) / r^3 arrow(r),$ avec $r = norm(arrow(r)).$
+- $arrow(F)_"grav" (arrow(r)) = - (G M_"Terre" m(t)) / r^3 arrow(r),$ avec $r = norm(arrow(r)).$ 
 
 - $arrow(F)_"frot" = - (rho C_A norm(arrow(v)_"rel")) / 2 arrow(v)_"rel"$ donne les forces de frottement de l'air pour un étage, où
 
@@ -44,21 +44,21 @@ où
 
   - La rotation de la Terre est donnée par sa vitesse angulaire : $omega = (2 pi) / T_"rotation" = 7,292115 dot 10^(-5) " [rad/s],"$ donc $arrow(omega) = (0, 0, omega).$
 
-== 3. Résolution numérique
+== 3. Structure du code et résolution numérique
 
 Pour résoudre le problème, nous utiliserons l'algorithme Runge-Kutta d'ordre 4 pour les équations différentielles (RK4).
 
 Le code sera découpé en cinq parties prenant la structure suivante :
 
-+ *Initiation*
++ *initiation.py*
 
   Ce fichier fixera toutes les constantes physiques, les coordonnées de lancement de la fusée (Kourou) et les classes essentielles pour le modèle. Nous implémenterons aussi dans cette partie les fonctions utiles pour RK4 (tirées du cours sur les méthodes numériques) et une fonction de configuration de la fusée permettant de choisir les paramètres en prenant ceux de la feuille de consignes ou des paramètres ajustés afin de réussir la mise en orbite.
 
-+ *Phase 1*
++ *phase1.py*
 
   Nous simulerons dans un premier temps un tir purement radial de la fusée et calculerons par dichotomie la durée d'accélération nécéssaire afin que l'on obtienne une vitesse radiale nulle à 400 km d'altitude.
 
-+ *Phase 2*
++ *phase2.py*
 
   Nous intégrerons à la fonction de simulation le "gravity turn" en faisant pencher progressivement la fusée par rapport à la composante radiale de son vecteur position jusqu'à ce que sa poussée soit purement tangentielle. Nous choisirons une loi d'inclinaison linéaire :
 
@@ -66,7 +66,7 @@ Le code sera découpé en cinq parties prenant la structure suivante :
 
   Avec $t_"turn" = 6.0612 " [s]"$ et $t_"horiz" = 268.6818 " [s]"$ les instants où la fusée commence l'inclinaison et où son orientation est purement tangentielle.
 
-+ *Mission complète*
++ *mission_complete.py*
 
   Dans ce code, nous reprendrons la phase 2 en ajoutant le calcul de la trajectoire de retombée des etages detachés. De plus, nous implémenterons un ordinateur de bord pour stabiliser l'orbite circulaire autour de $400 " [km]"$ et nous calculerons l'acceleration subie par les cosmonautes $[g]$.
 
@@ -90,7 +90,7 @@ Le code sera découpé en cinq parties prenant la structure suivante :
   La fonction de correction finale est la poussée $arrow(F)_"corr"$ donnée par $arrow(F)_"corr" = m_"tot" (arrow(a)_("corr, radiale") + arrow(a)_("corr, tangentielle")).$
   Pour plus de réalisme, nous poserons une limite à la norme de $arrow(F)_"corr"$ à $20 000 " [N]."$
 
-+ *Graphes et animations*
++ *main.py*
 
   Ce code comporte 4 fonctions affichant respectivement :
   - Les graphiques de la phase 1 : altitude et vitesse de la fusée en fonction du temps
@@ -104,7 +104,7 @@ Le code sera découpé en cinq parties prenant la structure suivante :
 
 === 4.1. Phase 1
 
-Lorsqu'on simule la phase 1 (dont le but était de trouver la durée d'accélération nécéssaire pour atteindre l'altitude $h_"cible" = 400 " [km]"$) on obtient, pour les paramètres initiaux de la fusée, des résultats vraissemblables, aussi bien graphiquement que numériquement. La vitesse radiale de la fusée s'annulle bien à $h_"cible"$, puis la fusée retombe car sa vitesse tangentielle est largement insuffisante pour maintenir l'orbite. (résultats donnés par "etape 1 : phase 1" dans le code des graphes et animations)
+Lorsqu'on simule la phase 1 (dont le but était de trouver la durée d'accélération nécéssaire pour atteindre l'altitude $h_"cible" = 400 " [km]"$) on obtient, pour les paramètres initiaux de la fusée, des résultats vraissemblables, aussi bien graphiquement que numériquement. La vitesse radiale de la fusée s'annulle bien à $h_"cible"$, puis la fusée retombe car sa vitesse tangentielle est largement insuffisante pour maintenir l'orbite. (résultats donnés par "etape 1 : phase 1" dans le code main.py)
 
 #align(center)[
   #image("Figure_1.png", width: 10cm)
@@ -112,11 +112,11 @@ Lorsqu'on simule la phase 1 (dont le but était de trouver la durée d'accélér
 
 === 4.2. Phase 2 (et mission complète) avec les paramètres initiaux
 
-Comme on pouvait s'y attendre, la fusée retombe car les paramètres proposés dans les consignes ne lui permettent pas d'atteindre la vitesse et l'altitude suffisantes. (c'est le résultat de "etape 2" dans le code des graphes et animations)
+Comme on pouvait s'y attendre, la fusée retombe car les paramètres proposés dans les consignes ne lui permettent pas d'atteindre la vitesse et l'altitude suffisantes. (c'est le résultat de "etape 2" dans le code main.py)
 
 === 4.3. Mission complète avec les paramètres ajustés et avec/sans ordinateur de bord
 
-Dans le code des graphes et animations, le résultat de "etape 3" nous donne :
+Dans le code des main.py, le résultat de "etape 3" nous donne :
 - Sans ordinateur de bord $->$ alt min : 181.6 km | alt max : 810.3 km ;
 - Avec ordinateur de bord $->$ alt min : 399.9 km | alt max : 479.0 km ;
 
@@ -153,7 +153,8 @@ Lors de la réalisation de ce projet, nous avons été assisté par l'IA Gemini 
 - Nous lui avons posé plusieurs questions pour mieux comprendre le fonctionnement de la bibliothèque python "numpy" (ex : structure des "array", "zeros", etc).
 - Lorsque nous nous perdions à force d'ajouter et de parcourir de plus en plus de lignes de codes, nous obtenions des erreurs sans les comprendres. L'IA nous a permis de réorganiser et clarifier nos idées pour mieux les implémenter.
 - Pour le code "mission_complete" : L'IA a permis de rassembler les idées de chacunes des fonctions que nous arrivions à concevoir indépendamment les unes des autres mais pas en un seul code.
-- Pour le code "graphes_et_animations" : Nous avons beaucoup de mal à utiliser "matplotlib". L'IA nous a donc fourni le code complet pour cette partie du projet. Nous avons ensuite relu, compris et documenté ce code.
+- Pour le code main.py : Nous avons beaucoup de mal à utiliser "matplotlib". L'IA nous a donc fourni le code complet pour cette partie du projet. Nous avons ensuite relu, compris et documenté ce code.
+- Pour certaines valeurs numériques (notamment dans les paramètres ajustés de la fusée), nous avons demandé à l'IA de trouver des valeurs optimisées. Nous avions aussi pensé à écrire un code pour les optimisations, mais par manque de temps nous nous sommes concentrés sur le sujet principal et avons laissé cette tâche à l'IA.
 
 == 7. Références
 
