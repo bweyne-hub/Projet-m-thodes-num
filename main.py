@@ -1,7 +1,8 @@
 """
 Fichier principal pour lancer les simulations et afficher :
-1. Les graphiques de la Phase 1 (tir radial)
-2. Les graphiques de la mission complete (altitude, vitesse, acceleration en g)
+1. Les graphiques et résultats de la Phase 1 (tir radial)
+2. Les graphiques et résultats de la mission complete avec/sans paramètres ajustés et ordinateur de bord 
+(altitude, vitesse, acceleration en g)
 3. L'animation 1 : le decollage et la chute des etages depuis Kourou
 4. L'animation 2 : la trajectoire de la fusee autour de la Terre
 """
