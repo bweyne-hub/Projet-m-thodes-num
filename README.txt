@@ -9,6 +9,6 @@ Quelques explications sur le lancement du code :
     Le code principal main.py affiche les résultats finaux du projet, chaque fichier code intermédiaire peut être lancé et affichera ses propres résultats.
 
 
-Deux fichiers sont disponible pour le rapport : soit le fichier pdf (rapport.pdf), soit le script typst original (rapport.typ) 
+Un fichier pdf contenant le rapport de laboratoire est aussi disponible, celui-ci a été rédigé en format typst script avant d'être exporté.
 
 Les fichiers "Figure" contiennent les différents graphes (et animations figées) du code principal
